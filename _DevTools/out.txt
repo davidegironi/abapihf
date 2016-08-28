@@ -1,0 +1,37 @@
+**********************
+Inizio trascrizione Windows PowerShell
+Ora di inizio: 20160825125935
+Nome utente: SAFEDEV01\SAFEBAG
+Utente RunAs: SAFEDEV01\SAFEBAG
+Computer: SAFEDEV01 (Microsoft Windows NT 6.3.9600.0)
+Applicazione host: powershell -Command & { [Console]::WindowWidth = 150; [Console]::WindowHeight = 50; Start-Transcript out.txt; Import-Module .\Tools\PSake\psake.psm1; Invoke-psake '.\Tools\AutoBuilder\AutoBuilder.ps1' -task CleanWorking; Remove-Module psake; ; Stop-Transcript; exit $lastexitcode}
+ID processo: 8496
+**********************
+Trascrizione avviata. File di output: out.txt
+psake version 4.6.0
+Copyright (c) 2010-2014 James Kovacs & Contributors
+
+Executing CleanWorking
+Deleting Working Directory
+
+
+    Directory: D:\Projects SafeBag\Software\VS\ABAPIHF\ABAPIHF\_DevTools
+
+
+Mode                LastWriteTime     Length Name
+----                -------------     ------ ----
+d----        25/08/2016     12:59            Working
+
+Build Succeeded!
+
+----------------------------------------------------------------------
+Build Time Report
+----------------------------------------------------------------------
+Name         Duration
+----         --------
+CleanWorking 00:00:00.1112143
+Total:       00:00:00.1721384
+**********************
+Fine trascrizione Windows PowerShell
+Ora di fine: 20160825125936
+**********************
