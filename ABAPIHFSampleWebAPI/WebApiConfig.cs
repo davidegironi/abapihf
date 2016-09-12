@@ -14,19 +14,27 @@ namespace AB.APIHFSample.WebAPI
     {
         public static void Register(HttpConfiguration config)
         {
-            Assembly application = Assembly.GetExecutingAssembly();
+            bool isWebLoggerAccessEnabled = true;
+            bool isWebLoggerErrorsEnabled = true;
+            bool isWebLoggerExceptionsEnabled = true;
+
+            ABAPIWebApiConfig.Register(config, isWebLoggerAccessEnabled, isWebLoggerExceptionsEnabled);
+
 #if DEBUG
             bool isPermissionsEnabled = false;
             bool isSettingsEnabled = false;
-            bool isLoggerEnabled = false;
 #else
             bool isPermissionsEnabled = true;
-            bool isSettingsEnabled = false;
-            bool isLoggerEnabled= false;
+            bool isSettingsEnabled = true;
 #endif
+            bool isLoggerEventsEnabled = true;
+            bool isLoggerSQLEnabled = true;
             string apiAgentConnectionString = ConfigurationManager.AppSettings["apiAgentConnectionString"].ToString();
             string permissionsConnectionString = ConfigurationManager.AppSettings["permissionsConnectionString"].ToString();
             string settingsConnectionString = ConfigurationManager.AppSettings["settingsConnectionString"].ToString();
+            string loggerEventsConnectionString = ConfigurationManager.AppSettings["loggerEventsConnectionString"].ToString();
+            string loggerSQLConnectionString = ConfigurationManager.AppSettings["loggerSQLConnectionString"].ToString();
+
             string userLoginPath = ConfigurationManager.AppSettings["userLoginPath"].ToString();
             object[] userLoginArgs = ConfigurationManager.AppSettings.AllKeys.Where(key => key.StartsWith("userLoginArgs")).Select(key => ConfigurationManager.AppSettings[key]).ToArray();
             GenericDataModel _dataModel = new ABAPIHFSampleModel(
@@ -39,17 +47,24 @@ namespace AB.APIHFSample.WebAPI
                        10,
                        true);
 
+            Assembly application = Assembly.GetExecutingAssembly();
             UnityContainer container = new UnityContainer();
             ABAPIInjectorInitializer.RegisterTypes(
                 container,
                 config,
                 application,
+                isWebLoggerAccessEnabled,
+                isWebLoggerErrorsEnabled,
+                isWebLoggerExceptionsEnabled,
                 isPermissionsEnabled,
                 isSettingsEnabled,
-                isLoggerEnabled,
+                isLoggerEventsEnabled,
+                isLoggerSQLEnabled,
                 apiAgentConnectionString,
                 permissionsConnectionString,
                 settingsConnectionString,
+                loggerEventsConnectionString,
+                loggerSQLConnectionString,
                 userLoginPath,
                 userLoginArgs,
                 new Dictionary<string, object>() {

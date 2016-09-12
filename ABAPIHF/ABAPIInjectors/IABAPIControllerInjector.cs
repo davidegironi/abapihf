@@ -13,12 +13,18 @@ namespace AB.API.HF
     public interface IABAPIControllerInjector
     {
         Assembly Application { get; }
+        bool IsWebLoggerAccessEnabled { get; }
+        bool IsWebLoggerErrorsEnabled { get; }
+        bool IsWebLoggerExceptionsEnabled { get; }
         bool IsPermissionsEnabled { get; }
         bool IsSettingsEnabled { get; }
-        bool IsLoggerEnabled { get; }
+        bool IsLoggerEventsEnabled { get; }
+        bool IsLoggerSQLEnabled { get; }
         string APIAgentConnectionString { get; }
         string PermissionsConnectionString { get; }
         string SettingsConnectionString { get; }
+        string LoggerEventsConnectionString { get; }
+        string LoggerSQLConnectionString { get; }
         string UserLoginPath { get; }
         object[] UserLoginArgs { get; }
         IABAPIAgent APIAgent { get; }

@@ -56,6 +56,11 @@ namespace AB.API.HF
         public const string ContentHeaderTokenName = "AuthToken";
 
         /// <summary>
+        /// The not logged in username
+        /// </summary>
+        public const string GuestUsername = "Gues";
+
+        /// <summary>
         /// Calling application
         /// </summary>
         private Assembly _applicationAssembly = null;

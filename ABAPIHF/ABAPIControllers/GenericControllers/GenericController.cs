@@ -5,6 +5,7 @@
 // Please refer to LICENSE file for licensing information.
 #endregion
 
+using AB.Logger;
 using AB.Permissions;
 using AB.Settings;
 using System;
@@ -48,14 +49,49 @@ namespace AB.API.HF
         public bool IsLogin { get { return _isLogin; } }
 
         /// <summary>
+        /// Set permissions level
+        /// </summary>
+        protected PermissionsLevel permissionsLevel = PermissionsLevel.Action;
+
+        /// <summary>
         /// Permission client
         /// </summary>
         public ABPermissionsClient PermissionsClient { get { return _permissionsClient; } }
 
         /// <summary>
+        /// Check if Settings are enabled
+        /// </summary>
+        protected bool isSettingsEnabled = true;
+
+        /// <summary>
         /// Settings client
         /// </summary>
         public ABSettingsClient SettingsClient { get { return _settingsClient; } }
+
+        /// <summary>
+        /// Logger
+        /// </summary>
+        protected ABAPIWebLogger WebLogger { get; private set; }
+
+        /// <summary>
+        /// Check if LoggerEvents is enabled
+        /// </summary>
+        protected bool isLoggerEventsEnabled = true;
+
+        /// <summary>
+        /// Event Logger for this form
+        /// </summary>
+        protected ABLoggerEvents LoggerEvents { get; private set; }
+
+        /// <summary>
+        /// Check if LoggerSQL is enabled
+        /// </summary>
+        protected bool isLoggerSQLEnabled = true;
+
+        /// <summary>
+        /// Event Logger for this form
+        /// </summary>
+        protected ABLoggerSQL LoggerSQL { get; private set; }
 
         /// <summary>
         /// Additional permissions to be used
@@ -66,16 +102,6 @@ namespace AB.API.HF
         /// Additional settings to be used
         /// </summary>
         protected List<ABSettingsClient.SettingsSchema.Setting> customSettingsSchema = new List<ABSettingsClient.SettingsSchema.Setting>();
-
-        /// <summary>
-        /// Global Settings enabler
-        /// </summary>
-        private bool isSettingsEnabled = true;
-
-        /// <summary>
-        /// Set permissions level
-        /// </summary>
-        protected PermissionsLevel permissionsLevel = PermissionsLevel.Action;
 
         /// <summary>
         /// Set this controller name
@@ -139,6 +165,9 @@ namespace AB.API.HF
             //set controller name
             controllerName = this.GetType().Name;
 
+            //initialize the logger
+            WebLogger = new ABAPIWebLogger(injector.IsWebLoggerAccessEnabled, injector.IsWebLoggerErrorsEnabled, injector.IsWebLoggerExceptionsEnabled);
+
             Setup();
 
             //get authtoken
@@ -183,14 +212,23 @@ namespace AB.API.HF
             }
 
             //initialize logger
-            if (injector.IsLoggerEnabled)
+            if (injector.IsLoggerEventsEnabled)
             {
-
+                if (isLoggerEventsEnabled)
+                {
+                    LoggerEvents = new ABLoggerEvents(injector.LoggerEventsConnectionString, (_userData != null ? _userData.userinfo.LogUsername : ABAPIAgent.GuestUsername), injector.Application.GetType().Name, this.GetType().Name);
+                }
+            }
+            if (injector.IsLoggerSQLEnabled)
+            {
+                if (isLoggerSQLEnabled)
+                {
+                    LoggerSQL = new ABLoggerSQL(injector.LoggerSQLConnectionString, (_userData != null ? _userData.userinfo.LogUsername : ABAPIAgent.GuestUsername), injector.Application.GetType().Name, this.GetType().Name);
+                }
             }
 
-
             //set repsponder
-            _apiResponder = new ABAPIResponder();
+            _apiResponder = new ABAPIResponder(WebLogger);
         }
 
         /// <summary>

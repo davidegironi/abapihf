@@ -53,10 +53,13 @@ $builds = @(
 		#commands to run before packaging of the release source
 		ReleaseSrcCmd = @(
 			@{
-				Cmd = ".\db-backuptsqlfull.bat Src"
+				Cmd = ".\dbsql-backuptsql.bat ..\..\"
 			},
 			@{
-				Cmd = ".\db-backupsqlschema.bat Src"
+				Cmd = ".\dbsql-backupsqlschema.bat ..\..\"
+			},
+			@{
+				Cmd = "xcopy ..\..\_DBDump\* Working\Src\_DBDump\ /s /e /y"
 			}
 		);
 		#commands to run before packaging of the release source
@@ -65,10 +68,10 @@ $builds = @(
 				Cmd = ".\copylicense.bat"
 			},
 			@{
-				Cmd = ".\db-backuptsqlfull.bat Bin"
+				Cmd = ".\dbsql-backuptsql.bat Bin"
 			},
 			@{
-				Cmd = ".\db-backupsqlschema.bat Bin"
+				Cmd = ".\dbsql-backupsqlschema.bat Bin"
 			}
 		);
 	};
