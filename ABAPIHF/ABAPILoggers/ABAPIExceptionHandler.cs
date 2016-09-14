@@ -1,4 +1,11 @@
-﻿using System.Net.Http;
+﻿#region License
+// Copyright (c) 2016 AvioBrain
+//                    Davide Gironi
+//
+// Please refer to LICENSE file for licensing information.
+#endregion
+
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Http.ExceptionHandling;

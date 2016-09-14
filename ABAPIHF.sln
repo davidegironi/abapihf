@@ -9,6 +9,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ABAPIHFSampleWebAPI", "ABAP
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ABAPIHF", "ABAPIHF\ABAPIHF.csproj", "{B13AADDD-DF92-4217-AEAB-C7A22D00A7C7}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ABAPIHFSampleWebAPI.Test", "ABAPIHFSampleWebAPI.Test\ABAPIHFSampleWebAPI.Test.csproj", "{756E629F-63C3-4ACC-91A8-4C7D41F23D61}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ABAPIHFSampleWebAPI.TestConsole", "ABAPIHFSampleWebAPI.TestConsole\ABAPIHFSampleWebAPI.TestConsole.csproj", "{550EEF0F-8568-4F01-9C56-50141BDA6829}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +31,14 @@ Global
 		{B13AADDD-DF92-4217-AEAB-C7A22D00A7C7}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B13AADDD-DF92-4217-AEAB-C7A22D00A7C7}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B13AADDD-DF92-4217-AEAB-C7A22D00A7C7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{756E629F-63C3-4ACC-91A8-4C7D41F23D61}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{756E629F-63C3-4ACC-91A8-4C7D41F23D61}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{756E629F-63C3-4ACC-91A8-4C7D41F23D61}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{756E629F-63C3-4ACC-91A8-4C7D41F23D61}.Release|Any CPU.Build.0 = Release|Any CPU
+		{550EEF0F-8568-4F01-9C56-50141BDA6829}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{550EEF0F-8568-4F01-9C56-50141BDA6829}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{550EEF0F-8568-4F01-9C56-50141BDA6829}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{550EEF0F-8568-4F01-9C56-50141BDA6829}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

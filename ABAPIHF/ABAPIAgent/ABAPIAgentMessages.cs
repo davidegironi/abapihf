@@ -10,6 +10,7 @@ namespace AB.API.HF
     public class ABAPIAgentMessages
     {
         public const string NotLoggedIn = "Not logged in.";
+        public const string NotFound = "404 Not Found.";
         public const string PermissionDenied = "Can not perform this operation.";
     }
 }

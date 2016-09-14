@@ -205,6 +205,7 @@
     <Content Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Controllers\ABNotFoundController.cs" />
     <Compile Include="Controllers\ABPermissionsController.cs" />
     <Compile Include="Controllers\ABSettingsController.cs" />
     <Compile Include="Controllers\ABAuthController.cs" />

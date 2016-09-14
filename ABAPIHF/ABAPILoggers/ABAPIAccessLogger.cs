@@ -18,6 +18,10 @@ namespace AB.API.HF
             WebLogger = new ABAPIWebLogger(true, false, false);
         }
 
+        /// <summary>
+        /// Log an access
+        /// </summary>
+        /// <param name="actionExecutedContext"></param>
         public override void OnActionExecuted(HttpActionExecutedContext actionExecutedContext)
         {
             base.OnActionExecuted(actionExecutedContext);

@@ -58,7 +58,7 @@ namespace AB.API.HF
         /// <summary>
         /// The not logged in username
         /// </summary>
-        public const string GuestUsername = "Gues";
+        public const string GuestUsername = "guest";
 
         /// <summary>
         /// Calling application

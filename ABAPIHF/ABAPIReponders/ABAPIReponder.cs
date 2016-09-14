@@ -41,12 +41,52 @@ namespace AB.API.HF
         /// <summary>
         /// Write a OK respose
         /// </summary>
+        /// <param name="o"></param>
+        /// <returns></returns>
+        public HttpResponseMessage WriteOK(IList<object> o)
+        {
+            HttpRequestMessage request = ABAPIHttpHelper.BuildHttpRequestMessage();
+            return WriteOK(request, (IList<object>)o);
+        }
+
+        /// <summary>
+        /// Write a OK respose
+        /// </summary>
         /// <param name="request"></param>
         /// <param name="o"></param>
         /// <returns></returns>
         public HttpResponseMessage WriteOK(HttpRequestMessage request, object o)
         {
             return request.CreateResponse(HttpStatusCode.OK, o);
+        }
+
+        /// <summary>
+        /// Write a OK respose
+        /// </summary>
+        /// <param name="o"></param>
+        /// <returns></returns>
+        public HttpResponseMessage WriteOK(object o)
+        {
+            HttpRequestMessage request = ABAPIHttpHelper.BuildHttpRequestMessage();
+            return WriteOK(request, (object)o);
+        }
+
+        /// <summary>
+        /// Write a error code response
+        /// </summary>
+        /// <param name="statusCode"></param>
+        /// <param name="request"></param>
+        /// <param name="errors"></param>
+        /// <returns></returns>
+        private HttpResponseMessage WriteErrorsGeneric(HttpStatusCode statusCode, HttpRequestMessage request, string[] errors)
+        {
+            HttpResponseMessage ret = request.CreateResponse(statusCode, new
+            {
+                errors = errors
+            });
+            if (WebLogger != null && WebLogger.IsWebLoggerErrorsEnabled)
+                WebLogger.LogError(request, null, ret, errors);
+            return ret;
         }
 
         /// <summary>
@@ -57,13 +97,19 @@ namespace AB.API.HF
         /// <returns></returns>
         public HttpResponseMessage WriteForbidden(HttpRequestMessage request, string[] errors)
         {
-            HttpResponseMessage ret = request.CreateResponse(HttpStatusCode.Forbidden, new
-            {
-                errors = errors
-            });
-            if (WebLogger != null && WebLogger.IsWebLoggerErrorsEnabled)
-                WebLogger.LogError(request, null, ret, errors);
-            return ret;
+            return WriteErrorsGeneric(HttpStatusCode.Forbidden, request, errors);
+        }
+
+        /// <summary>
+        /// Write a Forbidden respose
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="errors"></param>
+        /// <returns></returns>
+        public HttpResponseMessage WriteForbidden(string[] errors)
+        {
+            HttpRequestMessage request = ABAPIHttpHelper.BuildHttpRequestMessage();
+            return WriteForbidden(request, errors);
         }
 
         /// <summary>
@@ -74,13 +120,40 @@ namespace AB.API.HF
         /// <returns></returns>
         public HttpResponseMessage WriteNotFound(HttpRequestMessage request, string[] errors)
         {
-            HttpResponseMessage ret = request.CreateResponse(HttpStatusCode.NotFound, new
-            {
-                errors = errors
-            });
-            if (WebLogger != null && WebLogger.IsWebLoggerErrorsEnabled)
-                WebLogger.LogError(request, null, ret, errors);
-            return ret;
+            return WriteErrorsGeneric(HttpStatusCode.NotFound, request, errors);
+        }
+
+        /// <summary>
+        /// Write a NotFound respose
+        /// </summary>
+        /// <param name="errors"></param>
+        /// <returns></returns>
+        public HttpResponseMessage WriteNotFound(string[] errors)
+        {
+            HttpRequestMessage request = ABAPIHttpHelper.BuildHttpRequestMessage();
+            return WriteNotFound(request, errors);
+        }
+
+        /// <summary>
+        /// Write a BadRequest respose
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="errors"></param>
+        /// <returns></returns>
+        public HttpResponseMessage WriteBadRequest(HttpRequestMessage request, string[] errors)
+        {
+            return WriteErrorsGeneric(HttpStatusCode.BadRequest, request, errors);
+        }
+
+        /// <summary>
+        /// Write a BadRequest respose
+        /// </summary>
+        /// <param name="errors"></param>
+        /// <returns></returns>
+        public HttpResponseMessage WriteBadRequest(string[] errors)
+        {
+            HttpRequestMessage request = ABAPIHttpHelper.BuildHttpRequestMessage();
+            return WriteBadRequest(request, errors);
         }
 
         /// <summary>
@@ -91,13 +164,18 @@ namespace AB.API.HF
         /// <returns></returns>
         public HttpResponseMessage WriteInternalServerError(HttpRequestMessage request, string[] errors)
         {
-            HttpResponseMessage ret = request.CreateResponse(HttpStatusCode.InternalServerError, new
-            {
-                errors = errors
-            });
-            if (WebLogger != null && WebLogger.IsWebLoggerErrorsEnabled)
-                WebLogger.LogError(request, null, ret, errors);
-            return ret;
+            return WriteErrorsGeneric(HttpStatusCode.InternalServerError, request, errors);
+        }
+
+        /// <summary>
+        /// Write a InternalServerError respose
+        /// </summary>
+        /// <param name="errors"></param>
+        /// <returns></returns>
+        public HttpResponseMessage WriteInternalServerError(string[] errors)
+        {
+            HttpRequestMessage request = ABAPIHttpHelper.BuildHttpRequestMessage();
+            return WriteInternalServerError(request, errors);
         }
 
         /// <summary>
@@ -108,13 +186,18 @@ namespace AB.API.HF
         /// <returns></returns>
         public HttpResponseMessage WriteServiceUnavailable(HttpRequestMessage request, string[] errors)
         {
-            HttpResponseMessage ret = request.CreateResponse(HttpStatusCode.ServiceUnavailable, new
-            {
-                errors = errors
-            });
-            if (WebLogger != null && WebLogger.IsWebLoggerErrorsEnabled)
-                WebLogger.LogError(request, null, ret, errors);
-            return ret;
+            return WriteErrorsGeneric(HttpStatusCode.ServiceUnavailable, request, errors);
+        }
+
+        /// <summary>
+        /// Write a ServiceUnavailable respose
+        /// </summary>
+        /// <param name="errors"></param>
+        /// <returns></returns>
+        public HttpResponseMessage WriteServiceUnavailable(string[] errors)
+        {
+            HttpRequestMessage request = ABAPIHttpHelper.BuildHttpRequestMessage();
+            return WriteServiceUnavailable(request, errors);
         }
     }
 }

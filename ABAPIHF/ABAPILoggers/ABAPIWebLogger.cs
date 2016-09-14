@@ -8,11 +8,9 @@
 using log4net;
 using MongoDB.Bson;
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Web;
 
 namespace AB.API.HF
@@ -110,7 +108,7 @@ namespace AB.API.HF
                 {
                     status = (response != null ? response.StatusCode : HttpStatusCode.SeeOther),
                     uri = (request != null ? request.RequestUri : null),
-                    header = (request != null ? HeadersToDictionary(request.Headers) : null),
+                    header = (request != null ? ABAPIHttpHelper.HeadersToDictionary(request.Headers) : null),
                     reqbody = (reqbody != null ? reqbody : (request != null ? request.Content.ReadAsStringAsync().Result : null)),
                     resbody = (response != null ? response.Content.ReadAsStringAsync().Result : null),
                 }.ToBsonDocument();
@@ -162,7 +160,7 @@ namespace AB.API.HF
                 ThreadContext.Properties["meta"] = new
                 {
                     uri = (request != null ? request.RequestUri : null),
-                    header = (request != null ? HeadersToDictionary(request.Headers) : null),
+                    header = (request != null ? ABAPIHttpHelper.HeadersToDictionary(request.Headers) : null),
                     reqbody = (request != null ? request.Content.ReadAsStringAsync().Result : null),
                     resbody = (response != null ? response.Content.ReadAsStringAsync().Result : null),
                 }.ToBsonDocument();
@@ -175,19 +173,6 @@ namespace AB.API.HF
                 LoggerExceptions.Error(ex.Message);
             }
             catch { }
-        }
-
-        /// <summary>
-        /// Get headers to dictionary list
-        /// </summary>
-        /// <param name="headers"></param>
-        /// <returns></returns>
-        public IDictionary<string, IEnumerable<string>> HeadersToDictionary(HttpRequestHeaders headers)
-        {
-            IDictionary<string, IEnumerable<string>> ret = new Dictionary<string, IEnumerable<string>>();
-            foreach (KeyValuePair<string, IEnumerable<string>> header in headers)
-                ret.Add(header.Key, header.Value);
-            return ret;
         }
 
         /// <summary>
