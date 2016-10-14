@@ -52,7 +52,17 @@ namespace AB.API.HF
             IsWebLoggerExceptionsEnabled = isWebLoggerExceptionsEnabled;
 
             if (IsWebLoggerAccessEnabled || IsWebLoggerErrorsEnabled || IsWebLoggerExceptionsEnabled)
-                log4net.Config.XmlConfigurator.Configure(new FileInfo(HttpRuntime.AppDomainAppPath + "\\bin\\" + Log4netConfigurationFilename));
+            {
+                try
+                {
+                    log4net.Config.XmlConfigurator.Configure(new FileInfo(HttpRuntime.AppDomainAppPath + "\\bin\\" + Log4netConfigurationFilename));
+                }
+                catch
+                {
+                    if (File.Exists(Log4netConfigurationFilename))
+                        log4net.Config.XmlConfigurator.Configure(new FileInfo(Log4netConfigurationFilename));
+                }
+            }
             if (IsWebLoggerAccessEnabled)
                 LoggerAccess = log4net.LogManager.GetLogger("LoggerAccess");
             if (IsWebLoggerErrorsEnabled)

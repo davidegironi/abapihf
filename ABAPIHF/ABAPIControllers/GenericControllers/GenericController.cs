@@ -173,19 +173,27 @@ namespace AB.API.HF
             //get authtoken
             if (HttpContext.Current != null)
                 authToken = HttpContext.Current.Request.Headers[ABAPIAgent.ContentHeaderTokenName];
+#if DEBUG
+            //for test purpose
+            if (_injObjects != null)
+            {
+                if (_injObjects.ContainsKey(ABAPIAgent.ContentHeaderTokenName))
+                    authToken = _injObjects[ABAPIAgent.ContentHeaderTokenName] as string;
+            }
+#endif
 
             //get current user
-            _userData = _apiAgent.Get(authToken);
-
+            _userData = _apiAgent.Get(_apiAgent.GetUsernameByToken(authToken));
+            
             //get is login status
             _isLogin = _apiAgent.IsLogin(authToken);
-
+            
             //load permissions
             if (injector.IsPermissionsEnabled)
             {
                 if (_isLogin && _userData != null && permissionsLevel == PermissionsLevel.Action)
                 {
-                    _permissionsClient = new ABPermissionsClient(injector.PermissionsConnectionString, _userData.userid, injector.Application.GetType().Name);
+                    _permissionsClient = new ABPermissionsClient(injector.PermissionsConnectionString, _userData.userinfo.UserId, injector.Application.GetName().Name);
 
                     //load permissions from user data
                     foreach (ABAPIHFUser.Permission.Module module in _userData.permissions.modules)
@@ -205,9 +213,16 @@ namespace AB.API.HF
             //initialize settings
             if (injector.IsSettingsEnabled)
             {
-                if (isSettingsEnabled && _userData != null)
+                if (isSettingsEnabled)
                 {
-                    _settingsClient = new ABSettingsClient(injector.SettingsConnectionString, _userData.userid, _userData.userinfo.LogUsername, injector.Application.GetType().Name);
+                    if (_userData != null)
+                    {
+                        _settingsClient = new ABSettingsClient(injector.SettingsConnectionString, _userData.userinfo.UserId, _userData.userinfo.LogUsername, injector.Application.GetName().Name);
+                    }
+                    else
+                    {
+                        _settingsClient = new ABSettingsClient(injector.SettingsConnectionString, -1, ABAPIAgent.GuestUsername, injector.Application.GetName().Name);
+                    }
                 }
             }
 
@@ -216,14 +231,14 @@ namespace AB.API.HF
             {
                 if (isLoggerEventsEnabled)
                 {
-                    LoggerEvents = new ABLoggerEvents(injector.LoggerEventsConnectionString, (_userData != null ? _userData.userinfo.LogUsername : ABAPIAgent.GuestUsername), injector.Application.GetType().Name, this.GetType().Name);
+                    LoggerEvents = new ABLoggerEvents(injector.LoggerEventsConnectionString, (_userData != null ? _userData.userinfo.LogUsername : ABAPIAgent.GuestUsername), injector.Application.GetName().Name, this.GetType().Name);
                 }
             }
             if (injector.IsLoggerSQLEnabled)
             {
                 if (isLoggerSQLEnabled)
                 {
-                    LoggerSQL = new ABLoggerSQL(injector.LoggerSQLConnectionString, (_userData != null ? _userData.userinfo.LogUsername : ABAPIAgent.GuestUsername), injector.Application.GetType().Name, this.GetType().Name);
+                    LoggerSQL = new ABLoggerSQL(injector.LoggerSQLConnectionString, (_userData != null ? _userData.userinfo.LogUsername : ABAPIAgent.GuestUsername), injector.Application.GetName().Name, this.GetType().Name);
                 }
             }
 
@@ -292,6 +307,13 @@ namespace AB.API.HF
             if (permissionsLevel == PermissionsLevel.Disabled)
                 return true;
 
+            if (String.IsNullOrEmpty(application))
+                return false;
+            if (String.IsNullOrEmpty(module))
+                return false;
+            if (String.IsNullOrEmpty(permission))
+                return false;
+            
             if (application == APIAgent.ApplicationName)
                 return (_permissions.ContainsKey(module) ? (_permissions[module].Contains(permission) ? true : false) : false);
             else
@@ -349,10 +371,14 @@ namespace AB.API.HF
         {
             string ret = null;
 
-            if (!IsLogin)
+            if (!isSettingsEnabled)
                 return ret;
 
-            if (!isSettingsEnabled)
+            if (String.IsNullOrEmpty(application))
+                return ret;
+            if (String.IsNullOrEmpty(module))
+                return ret;
+            if (String.IsNullOrEmpty(setting))
                 return ret;
 
             Nullable<int> applicationId = SettingsClient.GetApplicationId(application);

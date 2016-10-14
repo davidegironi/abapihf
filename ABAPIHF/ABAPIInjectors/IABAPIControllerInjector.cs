@@ -20,6 +20,9 @@ namespace AB.API.HF
         bool IsSettingsEnabled { get; }
         bool IsLoggerEventsEnabled { get; }
         bool IsLoggerSQLEnabled { get; }
+        string TokenSecret { get; }
+        string TokenAudience { get; }
+        int TokenExpires { get; }
         string APIAgentConnectionString { get; }
         string PermissionsConnectionString { get; }
         string SettingsConnectionString { get; }

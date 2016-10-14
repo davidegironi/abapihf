@@ -5,7 +5,7 @@
 // Please refer to LICENSE file for licensing information.
 #endregion
 
-using AB.API.HF.ABAPIControllers;
+using AB.API.HF.Controllers;
 
 namespace AB.APIHFSample.WebAPI.Controllers
 {

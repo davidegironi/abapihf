@@ -6,6 +6,7 @@
 #endregion
 
 using AB.Permissions;
+using System;
 using System.Net.Http;
 using System.Web.Http;
 
@@ -19,7 +20,7 @@ namespace AB.API.HF.Controllers
         public enum CustomPermissions { ViewAllApplication }
 
         /// <summary>
-        /// Get body
+        /// Get request
         /// </summary>
         public class GetRequest
         {
@@ -29,13 +30,29 @@ namespace AB.API.HF.Controllers
         }
 
         /// <summary>
-        /// Post Body
+        /// Get response
+        /// </summary>
+        public class GetResponse
+        {
+            public string value { get; set; }
+        }
+
+        /// <summary>
+        /// Post request
         /// </summary>
         public class PostRequest : GetRequest
         {
             public string value { get; set; }
         }
 
+        /// <summary>
+        /// Post response
+        /// </summary>
+        public class PostResponse
+        {
+            public bool upserted { get; set; }
+
+        }
         /// <summary>
         /// Constructor
         /// </summary>
@@ -61,21 +78,32 @@ namespace AB.API.HF.Controllers
         [HttpGet]
         public HttpResponseMessage Get(HttpRequestMessage request, [FromBody]GetRequest body)
         {
-            if (!APIAgent.IsLogin(authToken))
-                APIResponder.WriteForbidden(request, new string[] { "Not logged in." });
+            //check null application
+            if (String.IsNullOrEmpty(body.application))
+                body.application = APIAgent.ApplicationName;
 
+            //check different application
             if (body.application != APIAgent.ApplicationName)
             {
                 if (!CheckPermission(CustomPermissions.ViewAllApplication.ToString()))
-                    APIResponder.WriteForbidden(request, new string[] { "Can not perform this operation." });
+                    return APIResponder.WriteForbidden(request, new string[] { ABAPIAgentMessages.PermissionDenied });
             }
 
+            //check null setting
+            if (String.IsNullOrEmpty(body.setting))
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.ParameterMissing });
+
+            //check null module
+            if (String.IsNullOrEmpty(body.module))
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.ParameterMissing });
+
+            //check for setting
             string setting = body.setting;
             string value = GetSetting(body.application, body.module, body.setting);
             if (value != null)
-                return APIResponder.WriteOK(request, new { setting = value });
+                return APIResponder.WriteOK(request, new GetResponse() { value = value });
             else
-                return APIResponder.WriteInternalServerError(request, new string[] { "Can not get the setting value." });
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.InvalidSetting });
         }
 
         /// <summary>
@@ -87,19 +115,34 @@ namespace AB.API.HF.Controllers
         [HttpPost]
         public HttpResponseMessage Post(HttpRequestMessage request, [FromBody]PostRequest body)
         {
+            //check login
             if (!APIAgent.IsLogin(authToken))
-                APIResponder.WriteForbidden(request, new string[] { ABAPIAgentMessages.NotLoggedIn });
+                return APIResponder.WriteForbidden(request, new string[] { ABAPIAgentMessages.NotLoggedIn });
 
+            //check null application
+            if (String.IsNullOrEmpty(body.application))
+                body.application = APIAgent.ApplicationName;
+
+            //check different application
             if (body.application != APIAgent.ApplicationName)
             {
                 if (!CheckPermission(CustomPermissions.ViewAllApplication.ToString()))
                     APIResponder.WriteForbidden(request, new string[] { ABAPIAgentMessages.PermissionDenied });
             }
 
+            //check null settings
+            if (String.IsNullOrEmpty(body.setting))
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.ParameterMissing });
+
+            //check null module
+            if (String.IsNullOrEmpty(body.module))
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.ParameterMissing });
+
+            //set setting
             if (SetSetting(body.application, body.module, body.setting, body.value))
-                return APIResponder.WriteOK(request, new { upserted = true });
+                return APIResponder.WriteOK(request, new PostResponse() { upserted = true });
             else
-                return APIResponder.WriteInternalServerError(request, new string[] { "Can not set the setting value." });
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.InvalidSettingOrErrorUpserting });
         }
     }
 

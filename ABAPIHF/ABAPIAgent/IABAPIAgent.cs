@@ -13,9 +13,14 @@ namespace AB.API.HF
     {
         Assembly ApplicationAssembly { get; }
         string ApplicationName { get; }
-        string Login(string username, string password, ref string[] errors);
-        bool Logout(string token, ref string[] errors);
+        string Login(string request, ref string[] errors);
+        bool Logout(string username, ref string[] errors);
         bool IsLogin(string token);
-        ABAPIHFUser Get(string token);
+        ABAPIHFUser Get(string username);
+        string GetUsernameByToken(string token);
+        bool SignUp(string request, ref string[] messages, ref string[] errors);
+        bool SignOut(string request, ref string[] messages, ref string[] errors);
+        bool RestoreParameter(string request, ref string[] messages, ref string[] errors);
+        bool ChangeParameter(string request, ref string[] messages, ref string[] errors);
     }
 }

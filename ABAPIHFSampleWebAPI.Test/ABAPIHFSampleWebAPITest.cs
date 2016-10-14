@@ -1,7 +1,11 @@
 ﻿using AB.API.HF;
 using AB.APIHFSample.Model;
-using AB.Data.Model;
+using AB.ModelMini.Settings;
+using AB.ModelMini.UGP;
+using MongoDB.Bson;
+using MongoDB.Driver;
 using NUnit.Framework;
+using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
@@ -12,62 +16,135 @@ namespace AB.APIHFSample.WebAPI.Test
     [TestFixture]
     public partial class ABAPIHFSampleWebAPITest
     {
-        IABAPIControllerInjector injector = null;
+        private IABAPIControllerInjector _injector = null;
+
+        private IMongoClient _logwebAccessClient = null;
+        private IMongoClient _logwebErrorsClient = null;
+        private IMongoClient _logwebExceptionsClient = null;
+        private IMongoClient _loggerEventsClient = null;
+        private IMongoClient _loggerSQLClient = null;
+        private IMongoDatabase _logwebAccessDatabase = null;
+        private IMongoDatabase _logwebErrorsDatabase = null;
+        private IMongoDatabase _logwebExceptionsDatabase = null;
+        private IMongoDatabase _loggerEventsDatabase = null;
+        private IMongoDatabase _loggerSQLDatabase = null;
+        private IMongoCollection<BsonDocument> _collection_logwebaccess = null;
+        private IMongoCollection<BsonDocument> _collection_logweberrors = null;
+        private IMongoCollection<BsonDocument> _collection_logwebexceptions = null;
+        private IMongoCollection<BsonDocument> _collection_loggerevents = null;
+        private IMongoCollection<BsonDocument> _collection_loggersql = null;
 
         public ABAPIHFSampleWebAPITest()
         {
-            Assembly application = Assembly.GetExecutingAssembly();
+            //initialize mini models
+            _modelminiUGP = new ABModelMiniUGP(ConfigurationManager.AppSettings["permissionsConnectionString"]);
+            _modelminiSettings = new ABModelMiniSettings(ConfigurationManager.AppSettings["settingsConnectionString"]);
 
-            bool isWebLoggerAccessEnabled = true;
-            bool isWebLoggerErrorsEnabled = true;
-            bool isWebLoggerExceptionsEnabled = true;
+            //initialize logger mongo for test
+            string loggerAccessConnectionString = ConfigurationManager.ConnectionStrings["loggerAccessConnectionString"].ConnectionString;
+            _logwebAccessClient = new MongoClient(loggerAccessConnectionString);
+            _logwebAccessDatabase = _logwebAccessClient.GetDatabase(MongoUrl.Create(loggerAccessConnectionString).DatabaseName);
+            _collection_logwebaccess = _logwebAccessDatabase.GetCollection<BsonDocument>("log_webaccess");
+            string loggerErrorsConnectionString = ConfigurationManager.ConnectionStrings["loggerErrorsConnectionString"].ConnectionString;
+            _logwebErrorsClient = new MongoClient(loggerErrorsConnectionString);
+            _logwebErrorsDatabase = _logwebErrorsClient.GetDatabase(MongoUrl.Create(loggerErrorsConnectionString).DatabaseName);
+            _collection_logweberrors = _logwebErrorsDatabase.GetCollection<BsonDocument>("log_weberrors");
+            string loggerExceptionsConnectionString = ConfigurationManager.ConnectionStrings["loggerExceptionsConnectionString"].ConnectionString;
+            _logwebExceptionsClient = new MongoClient(loggerExceptionsConnectionString);
+            _logwebExceptionsDatabase = _logwebExceptionsClient.GetDatabase(MongoUrl.Create(loggerExceptionsConnectionString).DatabaseName);
+            _collection_logwebexceptions = _logwebExceptionsDatabase.GetCollection<BsonDocument>("log_webexceptions");
+            string loggerEventsConnectionString = ConfigurationManager.AppSettings["loggerEventsConnectionString"];
+            _loggerEventsClient = new MongoClient(loggerEventsConnectionString);
+            _loggerEventsDatabase = _loggerEventsClient.GetDatabase(MongoUrl.Create(loggerEventsConnectionString).DatabaseName);
+            _collection_loggerevents = _logwebAccessDatabase.GetCollection<BsonDocument>("log_loggerevents");
+            string loggerSQLConnectionString = ConfigurationManager.AppSettings["loggerSQLConnectionString"];
+            _loggerSQLClient = new MongoClient(loggerSQLConnectionString);
+            _loggerSQLDatabase = _loggerSQLClient.GetDatabase(MongoUrl.Create(loggerSQLConnectionString).DatabaseName);
+            _collection_loggersql = _logwebAccessDatabase.GetCollection<BsonDocument>("log_loggersql");
 
-#if DEBUG
-            bool isPermissionsEnabled = false;
-            bool isSettingsEnabled = false;
-#else
-            bool isPermissionsEnabled = true;
-            bool isSettingsEnabled = true;
-#endif
-            bool isLoggerEventsEnabled = true;
-            bool isLoggerSQLEnabled = true;
-            string apiAgentConnectionString = ConfigurationManager.AppSettings["apiAgentConnectionString"].ToString();
-            string permissionsConnectionString = ConfigurationManager.AppSettings["permissionsConnectionString"].ToString();
-            string settingsConnectionString = ConfigurationManager.AppSettings["settingsConnectionString"].ToString();
-            string loggerEventsConnectionString = ConfigurationManager.AppSettings["loggerEventsConnectionString"].ToString();
-            string loggerSQLConnectionString = ConfigurationManager.AppSettings["loggerSQLConnectionString"].ToString();
+            SetDefaultInjector();
+        }
 
-            string userLoginPath = ConfigurationManager.AppSettings["userLoginPath"].ToString();
-            object[] userLoginArgs = ConfigurationManager.AppSettings.AllKeys.Where(key => key.StartsWith("userLoginArgs")).Select(key => ConfigurationManager.AppSettings[key]).ToArray();
-            GenericDataModel _dataModel = new ABAPIHFSampleModel(
+        /// <summary>
+        /// Set the default injector
+        /// </summary>
+        public void SetDefaultInjector()
+        {
+            SetDefaultInjector(false);
+        }
+
+        /// <summary>
+        /// Set the default injector
+        /// </summary>
+        /// <param name="loadSBUserLoginSample"></param>
+        public void SetDefaultInjector(bool loadSBUserLoginSample)
+        {
+            Assembly application = Assembly.LoadFrom("../../../ABAPIHFSampleWebAPI/bin/ABAPIHFSampleWebAPI.dll");
+
+            //Injected Objects
+            IDictionary<string, object> injObjects = new Dictionary<string, object>()
+            {
+                 { typeof(ABAPIHFSampleModel).Name, new ABAPIHFSampleModel(
                        true,
                        true,
                        ConfigurationManager.AppSettings["loggerSQLConnectionString"].ToString(),
                        null,
-                       Assembly.GetExecutingAssembly().GetName().Name,
+                       application.GetName().Name,
                        null,
                        10,
-                       true);
+                       true) }
+            };
 
-            injector = new ABAPIControllerInjector(
-                application,
-                isWebLoggerAccessEnabled,
-                isWebLoggerErrorsEnabled,
-                isWebLoggerExceptionsEnabled,
-                isPermissionsEnabled,
-                isSettingsEnabled,
-                isLoggerEventsEnabled,
-                isLoggerSQLEnabled,
-                apiAgentConnectionString,
-                permissionsConnectionString,
-                settingsConnectionString,
-                loggerEventsConnectionString,
-                loggerSQLConnectionString,
-                userLoginPath,
-                userLoginArgs,
-                new Dictionary<string, object>() {
-                    { typeof(ABAPIHFSampleModel).Name, _dataModel }
-                });
+            string userLoginPath = ConfigurationManager.AppSettings["userLoginPath"].ToString();
+            object[] userLoginArgs = ConfigurationManager.AppSettings.AllKeys.Where(key => key.StartsWith("userLoginArgs")).Select(key => ConfigurationManager.AppSettings[key]).ToArray();
+            if (loadSBUserLoginSample)
+            {
+                userLoginPath = "../../../ABAPIHFSampleWebAPI.ABUserLogin/bin/Debug/ABAPIHFSampleWebAPI.ABUserLogin.dll";
+                userLoginArgs = new object[] { };
+            }
+
+            //API Injector config
+            ABAPIControllerInjector.Config apiInjectorConfig = new ABAPIControllerInjector.Config()
+            {
+                Application = application,
+                IsWebLoggerAccessEnabled = Convert.ToBoolean(ConfigurationManager.AppSettings["isWebLoggerAccessEnabled"].ToString()),
+                IsWebLoggerErrorsEnabled = Convert.ToBoolean(ConfigurationManager.AppSettings["isWebLoggerErrorsEnabled"].ToString()),
+                IsWebLoggerExceptionsEnabled = Convert.ToBoolean(ConfigurationManager.AppSettings["isWebLoggerExceptionsEnabled"].ToString()),
+                IsPermissionsEnabled = Convert.ToBoolean(ConfigurationManager.AppSettings["isPermissionsEnabled"].ToString()),
+                IsSettingsEnabled = Convert.ToBoolean(ConfigurationManager.AppSettings["isSettingsEnabled"].ToString()),
+                IsLoggerEventsEnabled = Convert.ToBoolean(ConfigurationManager.AppSettings["isLoggerEventsEnabled"].ToString()),
+                IsLoggerSQLEnabled = Convert.ToBoolean(ConfigurationManager.AppSettings["isLoggerSQLEnabled"].ToString()),
+                TokenSecret = ConfigurationManager.AppSettings["tokenSecret"].ToString(),
+                TokenAudience = ConfigurationManager.AppSettings["tokenAudience"].ToString(),
+                TokenExpires = Convert.ToInt16(ConfigurationManager.AppSettings["tokenExpires"].ToString()),
+                APIAgentConnectionString = ConfigurationManager.AppSettings["apiAgentConnectionString"].ToString(),
+                PermissionsConnectionString = ConfigurationManager.AppSettings["permissionsConnectionString"].ToString(),
+                SettingsConnectionString = ConfigurationManager.AppSettings["settingsConnectionString"].ToString(),
+                LoggerEventsConnectionString = ConfigurationManager.AppSettings["loggerEventsConnectionString"].ToString(),
+                LoggerSQLConnectionString = ConfigurationManager.AppSettings["loggerSQLConnectionString"].ToString(),
+                UserLoginPath = userLoginPath,
+                UserLoginArgs = userLoginArgs,
+                InjObjects = injObjects
+            };
+
+            _injector = ABAPIControllerInjector.BuildFromConfig(apiInjectorConfig);
         }
+
+        private string GetRandomString(int length)
+        {
+            string ret = "";
+
+            string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+            char[] stringT = new char[length];
+            Random random = new Random((int)System.DateTime.Now.Ticks);
+            for (int i = 0; i < stringT.Length; i++)
+            {
+                stringT[i] = chars[random.Next(chars.Length)];
+            }
+            ret = new String(stringT);
+
+            return ret;
+        }
+
     }
 }

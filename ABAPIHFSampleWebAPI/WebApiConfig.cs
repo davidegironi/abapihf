@@ -16,6 +16,11 @@ namespace AB.APIHFSample.WebAPI
             //Register services
             ABAPIWebApiConfig.RegisterServices(config, Convert.ToBoolean(ConfigurationManager.AppSettings["isWebLoggerAccessEnabled"].ToString()), Convert.ToBoolean(ConfigurationManager.AppSettings["isWebLoggerExceptionsEnabled"].ToString()));
 
+            //Check license
+            bool checkLicense = false;
+            if (checkLicense)
+                ABAPILicenseCheck.Check();
+
             //Injected Objects
             IDictionary<string, object> injObjects = new Dictionary<string, object>()
             {
@@ -31,7 +36,7 @@ namespace AB.APIHFSample.WebAPI
             };
 
             //API Injector config
-            ABAPIInjectorInitializer.Config apiInjectorConfig = new ABAPIInjectorInitializer.Config()
+            ABAPIControllerInjector.Config apiInjectorConfig = new ABAPIControllerInjector.Config()
             {
                 Application = Assembly.GetExecutingAssembly(),
                 IsWebLoggerAccessEnabled = Convert.ToBoolean(ConfigurationManager.AppSettings["isWebLoggerAccessEnabled"].ToString()),
@@ -41,6 +46,9 @@ namespace AB.APIHFSample.WebAPI
                 IsSettingsEnabled = Convert.ToBoolean(ConfigurationManager.AppSettings["isSettingsEnabled"].ToString()),
                 IsLoggerEventsEnabled = Convert.ToBoolean(ConfigurationManager.AppSettings["isLoggerEventsEnabled"].ToString()),
                 IsLoggerSQLEnabled = Convert.ToBoolean(ConfigurationManager.AppSettings["isLoggerSQLEnabled"].ToString()),
+                TokenSecret = ConfigurationManager.AppSettings["tokenSecret"].ToString(),
+                TokenAudience = ConfigurationManager.AppSettings["tokenAudience"].ToString(),
+                TokenExpires = Convert.ToInt16(ConfigurationManager.AppSettings["tokenExpires"].ToString()),
                 APIAgentConnectionString = ConfigurationManager.AppSettings["apiAgentConnectionString"].ToString(),
                 PermissionsConnectionString = ConfigurationManager.AppSettings["permissionsConnectionString"].ToString(),
                 SettingsConnectionString = ConfigurationManager.AppSettings["settingsConnectionString"].ToString(),

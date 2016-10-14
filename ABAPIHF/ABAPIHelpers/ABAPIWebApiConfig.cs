@@ -46,7 +46,7 @@ namespace AB.API.HF
         /// <param name="container"></param>
         /// <param name="config"></param>
         /// <param name="apiInjectorConfig"></param>
-        public static void Inject(UnityContainer container, HttpConfiguration config, ABAPIInjectorInitializer.Config apiInjectorConfig)
+        public static void Inject(UnityContainer container, HttpConfiguration config, ABAPIControllerInjector.Config apiInjectorConfig)
         {
             ABAPIInjectorInitializer.RegisterTypes(container, apiInjectorConfig);
             config.DependencyResolver = new ABAPIUnityResolver(container);
@@ -57,7 +57,7 @@ namespace AB.API.HF
         /// </summary>
         /// <param name="config"></param>
         /// <param name="apiInjectorConfig"></param>
-        public static void Inject(HttpConfiguration config, ABAPIInjectorInitializer.Config apiInjectorConfig)
+        public static void Inject(HttpConfiguration config, ABAPIControllerInjector.Config apiInjectorConfig)
         {
             UnityContainer container = new UnityContainer();
             Inject(container, config, apiInjectorConfig);

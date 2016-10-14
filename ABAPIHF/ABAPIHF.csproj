@@ -80,6 +80,14 @@
       <HintPath>..\packages\Log4Net-Mongo.0.2.1\lib\net45\Log4Net-MongoAppender.dll</HintPath>
       <Private>True</Private>
     </Reference>
+    <Reference Include="Microsoft.IdentityModel.Logging, Version=1.0.0.127, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.IdentityModel.Logging.1.0.0\lib\net451\Microsoft.IdentityModel.Logging.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Microsoft.IdentityModel.Tokens, Version=5.0.0.127, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.IdentityModel.Tokens.5.0.0\lib\net451\Microsoft.IdentityModel.Tokens.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
     <Reference Include="Microsoft.Practices.ServiceLocation, Version=1.3.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\CommonServiceLocator.1.3\lib\portable-net4+sl5+netcore45+wpa81+wp8\Microsoft.Practices.ServiceLocation.dll</HintPath>
       <Private>False</Private>
@@ -124,6 +132,10 @@
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
+    <Reference Include="System.IdentityModel.Tokens.Jwt, Version=5.0.0.127, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.IdentityModel.Tokens.Jwt.5.0.0\lib\net451\System.IdentityModel.Tokens.Jwt.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
     <Reference Include="System.Net.Http.Formatting, Version=5.2.3.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.AspNet.WebApi.Client.5.2.3\lib\net45\System.Net.Http.Formatting.dll</HintPath>
       <Private>False</Private>
@@ -171,9 +183,16 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="ABAPIAgent\ABAPIAgentMessages.cs" />
+    <Compile Include="ABAPIControllers\ABAPIAuthSignOutController.cs" />
+    <Compile Include="ABAPIControllers\ABAPIAuthChangeController.cs" />
+    <Compile Include="ABAPIControllers\ABAPIAuthSignUpController.cs" />
+    <Compile Include="ABAPIControllers\ABAPIAuthRestoreController.cs" />
     <Compile Include="ABAPIControllers\ABAPINotFoundController.cs" />
+    <Compile Include="ABAPIHelpers\ABAPILicenseCheck.cs" />
     <Compile Include="ABAPIHelpers\ABAPIHttpHelper.cs" />
     <Compile Include="ABAPIHelpers\ABAPIAppConfig.cs" />
+    <Compile Include="ABAPIHelpers\ABAPIJsonWebToken.cs" />
+    <Compile Include="ABAPIHelpers\IABAPIToken.cs" />
     <Compile Include="ABAPIReponders\ABAPIHttpNotFoundAwareControllerActionSelector.cs" />
     <Compile Include="ABAPIReponders\ABAPIHttpNotFoundAwareDefaultHttpControllerSelector.cs" />
     <Compile Include="ABAPIHelpers\ABAPIWebApiConfig.cs" />

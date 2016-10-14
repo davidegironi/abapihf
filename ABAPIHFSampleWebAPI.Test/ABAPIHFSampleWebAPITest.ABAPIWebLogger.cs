@@ -1,6 +1,8 @@
-﻿using AB.APIHFSample.WebAPI.Controllers;
+﻿using AB.API.HF;
+using AB.APIHFSample.WebAPI.Controllers;
+using MongoDB.Bson;
 using NUnit.Framework;
-using System;
+using System.Net;
 using System.Net.Http;
 
 namespace AB.APIHFSample.WebAPI.Test
@@ -9,21 +11,62 @@ namespace AB.APIHFSample.WebAPI.Test
     public partial class ABAPIHFSampleWebAPITest
     {
         [Test]
-        public void ABAPIWebLogger_Test1()
+        public void ABAPIWebLogger_TestWebAccess()
         {
-            var controller = new Table1Controller(injector);
+            SetDefaultInjector();
+            Logout();
 
-            HttpRequestMessage request = new HttpRequestMessage()
-            {
-                Method = HttpMethod.Get,
-                RequestUri = new Uri("api/table1")
-            };
+            Login();
 
-            var result = controller.Get(request);
+            if (!_injector.IsWebLoggerAccessEnabled)
+                return;
+
+            long countPre = _collection_logwebaccess.Count(new BsonDocument());
+
+            HttpResponseMessage response = null;
+            TestABAPIWebLoggerAccessController controller = null;
+
+            controller = new TestABAPIWebLoggerAccessController(_injector);
+            response = controller.Get(ABAPIHttpHelper.BuildHttpRequestMessage());
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+
+            //log access is not done by the controller
+            Assert.That(countPre, Is.EqualTo(_collection_logwebaccess.Count(new BsonDocument())));
         }
 
         [Test]
-        public void ABAPIWebLogger_Test2()
-        { }
+        public void ABAPIWebLogger_TestWebErrors()
+        {
+            SetDefaultInjector();
+            Logout();
+
+            Login();
+
+            if (!_injector.IsWebLoggerErrorsEnabled)
+                return;
+
+            long countPre = _collection_logweberrors.Count(new BsonDocument());
+
+            HttpResponseMessage response = null;
+            TestABAPIWebLoggerErrorsController controller = null;
+
+            controller = new TestABAPIWebLoggerErrorsController(_injector);
+            response = controller.Get(ABAPIHttpHelper.BuildHttpRequestMessage());
+            Assert.That(response.StatusCode, Is.Not.EqualTo(HttpStatusCode.OK));
+            Assert.That(countPre + 1, Is.EqualTo(_collection_logweberrors.Count(new BsonDocument())));
+        }
+
+        [Test]
+        public void ABAPIWebLogger_TestWebExceptions()
+        {
+            SetDefaultInjector();
+            Logout();
+            Login();
+
+            if (!_injector.IsWebLoggerExceptionsEnabled)
+                return;
+
+            //log exception is not done by the controller, it can not be tested here
+        }
     }
 }

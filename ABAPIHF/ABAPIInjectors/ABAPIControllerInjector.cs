@@ -12,6 +12,34 @@ namespace AB.API.HF
 {
     public class ABAPIControllerInjector : IABAPIControllerInjector
     {
+        public class Config : IABAPIControllerInjector
+        {
+            public Assembly Application { get; set; }
+            public bool IsWebLoggerAccessEnabled { get; set; }
+            public bool IsWebLoggerErrorsEnabled { get; set; }
+            public bool IsWebLoggerExceptionsEnabled { get; set; }
+            public bool IsPermissionsEnabled { get; set; }
+            public bool IsSettingsEnabled { get; set; }
+            public bool IsLoggerEventsEnabled { get; set; }
+            public bool IsLoggerSQLEnabled { get; set; }
+            public string TokenSecret { get; set; }
+            public string TokenAudience { get; set; }
+            public int TokenExpires { get; set; }
+            public string APIAgentConnectionString { get; set; }
+            public string PermissionsConnectionString { get; set; }
+            public string SettingsConnectionString { get; set; }
+            public string LoggerEventsConnectionString { get; set; }
+            public string LoggerSQLConnectionString { get; set; }
+            public object[] UserLoginArgs { get; set; }
+            public string UserLoginPath { get; set; }
+            public IDictionary<string, object> InjObjects { get; set; }
+
+            /// <summary>
+            /// Do not intialize this
+            /// </summary>
+            public IABAPIAgent APIAgent { get; set; }
+        }
+
         protected IABAPIAgent _userAgent = null;
         protected Assembly _application = null;
         protected bool _isWebLoggerAccessEnabled = false;
@@ -21,6 +49,9 @@ namespace AB.API.HF
         protected bool _isSettingsEnabled = false;
         protected bool _isLoggerEventsEnabled = false;
         protected bool _isLoggerSQLEnabled = false;
+        protected string _tokenSecret = null;
+        protected string _tokenAudience = null;
+        protected int _tokenExpires = 60;
         protected string _apiAgentConnectionString = null;
         protected string _permissionsConnectionString = null;
         protected string _settingsConnectionString = null;
@@ -38,6 +69,9 @@ namespace AB.API.HF
         public bool IsSettingsEnabled { get { return _isSettingsEnabled; } }
         public bool IsLoggerEventsEnabled { get { return _isLoggerEventsEnabled; } }
         public bool IsLoggerSQLEnabled { get { return _isLoggerSQLEnabled; } }
+        public string TokenSecret { get { return _tokenSecret; } }
+        public string TokenAudience { get { return _tokenAudience; } }
+        public int TokenExpires { get { return _tokenExpires; } }
         public string APIAgentConnectionString { get { return _apiAgentConnectionString; } }
         public string PermissionsConnectionString { get { return _permissionsConnectionString; } }
         public string SettingsConnectionString { get { return _settingsConnectionString; } }
@@ -59,6 +93,9 @@ namespace AB.API.HF
         /// <param name="isSettingsEnabled"></param>
         /// <param name="isLoggerEventsEnabled"></param>
         /// <param name="isLoggerSQLEnabled"></param>
+        /// <param name="tokenSecret"></param>
+        /// <param name="tokenAudience"></param>
+        /// <param name="tokenExpires"></param>
         /// <param name="apiAgentConnectionString"></param>
         /// <param name="permissionsConnectionString"></param>
         /// <param name="settingsConnectionString"></param>
@@ -76,6 +113,9 @@ namespace AB.API.HF
             bool isSettingsEnabled,
             bool isLoggerEventsEnabled,
             bool isLoggerSQLEnabled,
+            string tokenSecret,
+            string tokenAudience,
+            int tokenExpires,
             string apiAgentConnectionString,
             string permissionsConnectionString,
             string settingsConnectionString,
@@ -93,6 +133,9 @@ namespace AB.API.HF
             this._isSettingsEnabled = isSettingsEnabled;
             this._isLoggerEventsEnabled = isLoggerEventsEnabled;
             this._isLoggerSQLEnabled = isLoggerSQLEnabled;
+            this._tokenSecret = tokenSecret;
+            this._tokenAudience = tokenAudience;
+            this._tokenExpires = tokenExpires;
             this._apiAgentConnectionString = apiAgentConnectionString;
             this._permissionsConnectionString = permissionsConnectionString;
             this._settingsConnectionString = settingsConnectionString;
@@ -112,11 +155,43 @@ namespace AB.API.HF
         {
             _userAgent = new ABAPIAgent(
                 _application,
+                _tokenSecret,
+                _tokenAudience,
+                _tokenExpires,
                 _apiAgentConnectionString,
                 _permissionsConnectionString,
                 _settingsConnectionString,
                 _userLoginPath,
                 _userLoginArgs);
+        }
+
+        /// <summary>
+        /// Build a new injector from config
+        /// </summary>
+        /// <param name="apiInjectorConfig"></param>
+        /// <returns></returns>
+        public static ABAPIControllerInjector BuildFromConfig(Config apiInjectorConfig)
+        {
+            return new ABAPIControllerInjector(
+                apiInjectorConfig.Application,
+                apiInjectorConfig.IsWebLoggerAccessEnabled,
+                apiInjectorConfig.IsWebLoggerErrorsEnabled,
+                apiInjectorConfig.IsWebLoggerExceptionsEnabled,
+                apiInjectorConfig.IsPermissionsEnabled,
+                apiInjectorConfig.IsSettingsEnabled,
+                apiInjectorConfig.IsLoggerEventsEnabled,
+                apiInjectorConfig.IsLoggerSQLEnabled,
+                apiInjectorConfig.TokenSecret,
+                apiInjectorConfig.TokenAudience,
+                apiInjectorConfig.TokenExpires,
+                apiInjectorConfig.APIAgentConnectionString,
+                apiInjectorConfig.PermissionsConnectionString,
+                apiInjectorConfig.SettingsConnectionString,
+                apiInjectorConfig.LoggerEventsConnectionString,
+                apiInjectorConfig.LoggerSQLConnectionString,
+                apiInjectorConfig.UserLoginPath,
+                apiInjectorConfig.UserLoginArgs,
+                apiInjectorConfig.InjObjects);
         }
     }
 }
