@@ -6,7 +6,7 @@ namespace AB.APIHFSample.WebAPI.Test
     {
         static void Main(string[] args)
         {
-            bool runSolo = false;
+            bool runSolo = true;
             Type testclass = typeof(ABAPIHFSampleWebAPITest);
             if (runSolo)
                 NUnit.ConsoleRunner.Runner.Main(new string[] {

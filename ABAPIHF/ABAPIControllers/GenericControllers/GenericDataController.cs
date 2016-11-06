@@ -5,11 +5,17 @@
 // Please refer to LICENSE file for licensing information.
 #endregion
 
+using AB.API.HF.ABAPIHelpers;
 using AB.Data.Model;
+using AB.Data.Model.Helpers;
+using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Expressions;
 using System.Net.Http;
 using System.Reflection;
 using System.Web.Http;
+using System.Web.Script.Serialization;
 
 namespace AB.API.HF
 {
@@ -56,26 +62,356 @@ namespace AB.API.HF
             }
         }
 
-        [HttpGet]
-        public virtual HttpResponseMessage Get(HttpRequestMessage request)
+        /// <summary>
+        /// List items
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="listrequest"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [ActionName("list")]
+        public HttpResponseMessage List(HttpRequestMessage request, GenericDataControllerRequestResponse<T>.PostListRequest listrequest)
         {
+            string[] errors = new string[] { };
+
+            //check login
+            if (!APIAgent.IsLogin(authToken))
+                return APIResponder.WriteForbidden(request, new string[] { ABAPIAgentMessages.NotLoggedIn });
+
+            //permission check
+            if (!CheckPermission(GenericController.Permissions.Update.ToString()))
+                APIResponder.WriteForbidden(request, new string[] { ABAPIAgentMessages.PermissionDenied });
+
+            //check repository
             if (_dataRepository == null)
-                return APIResponder.WriteInternalServerError(request, new string[] { "Invalid repository." });
+                return APIResponder.WriteInternalServerError(request, new string[] { ABAPIAgentMessages.InvalidRepository });
 
-            if (!IsLogin)
-                return APIResponder.WriteForbidden(request, new string[] { "Not logged in." });
-            if (!CheckPermission(GenericController.Permissions.View.ToString()))
-                return APIResponder.WriteForbidden(request, new string[] { "Can not perform this operation." });
+            //check input
+            if (listrequest == null)
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.ListErrorInvalidInput });
 
-            List<object> ret = new List<object>();
-
-            foreach (T item in _dataRepository.List())
+            //build search expression
+            Expression<Func<T, bool>> expression = ABPredicateBuilder.True<T>();
+            if (listrequest.expressionstring != null)
             {
-                IDictionary<string, object> propertyValues = _dataRepository.Helper.GetPropertyValues(item);
-                ret.Add(propertyValues);
+                foreach (string expressionstring in listrequest.expressionstring)
+                {
+                    if (!String.IsNullOrEmpty(expressionstring))
+                    {
+                        Expression<Func<T, bool>> expressionpart = ABAPIDataExpressionHelper.EvalExpression<T>(expressionstring);
+                        if (expressionpart == null)
+                            return APIResponder.WriteBadRequest(request, new string[] { String.Format(ABAPIAgentMessages.ListErrorInvalidExpression, expressionstring) });
+                        expression = expression.And(expressionpart);
+                    }
+                }
+            }
+            //build order expression
+            IGenericDataOrder<T> order = null;
+            if (listrequest.orderby != null)
+            {
+                foreach (GenericDataControllerRequestResponse<T>.PostListRequest.OrderBy orderby in listrequest.orderby)
+                {
+                    if (!String.IsNullOrEmpty(orderby.selector))
+                    {
+                        Expression<Func<T, object>> selector = ABAPIDataExpressionHelper.EvalOrderSelector<T>(orderby.selector);
+                        if (selector == null)
+                            return APIResponder.WriteBadRequest(request, new string[] { String.Format(ABAPIAgentMessages.ListErrorInvalidOrder, orderby.selector) });
+                        if (order == null)
+                        {
+                            if (orderby.order == GenericDataControllerRequestResponse<T>.PostListRequest.OrderBy.Order.A)
+                                order = _dataRepository.OrderBy(selector);
+                            else
+                                order = _dataRepository.OrderByDescending(selector);
+                        }
+                        else
+                        {
+                            if (orderby.order == GenericDataControllerRequestResponse<T>.PostListRequest.OrderBy.Order.A)
+                                order = order.ThenBy(selector);
+                            else
+                                order = order.ThenByDescending(selector);
+                        }
+                    }
+                }
+            }
+            //perform list
+            List<T> ret = new List<T>();
+            try
+            {
+                ret = _dataRepository.List(expression, order, listrequest.skip, listrequest.take).ToList();
+            }
+            catch (Exception exa)
+            {
+                errors = errors.Concat(new string[] { ABAPIAgentMessages.ListErrorUnknown }).ToArray();
+
+                return APIResponder.WriteBadRequest(request, errors);
             }
 
-            return APIResponder.WriteOK(request, ret);
+            //write reposnse
+            return APIResponder.WriteOK(request, new GenericDataControllerRequestResponse<T>.PostListResponse()
+            {
+                items = ret.ToArray()
+            });
+        }
+
+        /// <summary>
+        /// Find an item
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="findrequest"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [ActionName("find")]
+        public HttpResponseMessage Find(HttpRequestMessage request, GenericDataControllerRequestResponse<T>.PostFindRequest findrequest)
+        {
+            string[] errors = new string[] { };
+
+            //check login
+            if (!APIAgent.IsLogin(authToken))
+                return APIResponder.WriteForbidden(request, new string[] { ABAPIAgentMessages.NotLoggedIn });
+
+            //permission check
+            if (!CheckPermission(GenericController.Permissions.View.ToString()))
+                APIResponder.WriteForbidden(request, new string[] { ABAPIAgentMessages.PermissionDenied });
+
+            //check repository
+            if (_dataRepository == null)
+                return APIResponder.WriteInternalServerError(request, new string[] { ABAPIAgentMessages.InvalidRepository });
+
+            //check input
+            if (findrequest == null)
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.FindErrorInvalidInput });
+            if (findrequest.keys == null)
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.FindErrorInvalidKeys });
+
+            //load item
+            T found = (T)_dataRepository.Find(findrequest.keys);
+            if (found == null)
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.CanNotLoadEntity });
+
+            //write reposnse
+            return APIResponder.WriteOK(request, new GenericDataControllerRequestResponse<T>.PostFindResponse()
+            {
+                item = found
+            });
+        }
+
+        /// <summary>
+        /// Add an item
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="addrequest"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [ActionName("add")]
+        public HttpResponseMessage Add(HttpRequestMessage request, GenericDataControllerRequestResponse<T>.PostAddRequest addrequest)
+        {
+            string[] errors = new string[] { };
+
+            Type t = typeof(T);
+
+            //check login
+            if (!APIAgent.IsLogin(authToken))
+                return APIResponder.WriteForbidden(request, new string[] { ABAPIAgentMessages.NotLoggedIn });
+
+            //permission check
+            if (!CheckPermission(GenericController.Permissions.Update.ToString()))
+                APIResponder.WriteForbidden(request, new string[] { ABAPIAgentMessages.PermissionDenied });
+
+            //check repository
+            if (_dataRepository == null)
+                return APIResponder.WriteInternalServerError(request, new string[] { ABAPIAgentMessages.InvalidRepository });
+
+            //check input
+            if (addrequest == null)
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.AddErrorInvalidInput });
+            if (addrequest.item == null)
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.AddErrorInvalidItem });
+
+            //try to add an item
+            string exceptionStackTrace = null;
+            string[] errorst = new string[] { };
+            if (_dataRepository.Add(ref errorst, ref exceptionStackTrace, addrequest.item))
+            {
+                object[] selectedKeys = new object[] { };
+                try
+                {
+                    //get keys and load item
+                    IDictionary<string, object> keyPairs = _dataRepository.Helper.GetKeyPairs(addrequest.item);
+                    foreach (KeyValuePair<string, object> entry in keyPairs)
+                    {
+                        PropertyInfo property = t.GetProperty(entry.Key);
+                        selectedKeys = selectedKeys.Concat(new object[] { property.GetValue(addrequest.item, null) }).ToArray();
+                    }
+                }
+                catch { }
+
+                //write out response
+                return APIResponder.WriteOK(request, new GenericDataControllerRequestResponse<T>.PostAddResponse()
+                {
+                    inserted = true,
+                    keys = selectedKeys
+                });
+            }
+            else
+            {
+                if (errorst.Length > 0)
+                    errors = errors.Concat(errorst).ToArray();
+                else if (!String.IsNullOrEmpty(exceptionStackTrace))
+                    errors = errors.Concat(new string[] { exceptionStackTrace }).ToArray();
+                else
+                    errors = errors.Concat(new string[] { ABAPIAgentMessages.AddErrorUnknown }).ToArray();
+
+                return APIResponder.WriteBadRequest(request, errors);
+            }
+        }
+
+        /// <summary>
+        /// Update an item
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="updaterequest"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [ActionName("update")]
+        public HttpResponseMessage Update(HttpRequestMessage request, GenericDataControllerRequestResponse<T>.PostUpdateRequest updaterequest)
+        {
+            string[] errors = new string[] { };
+
+            Type t = typeof(T);
+
+            //check login
+            if (!APIAgent.IsLogin(authToken))
+                return APIResponder.WriteForbidden(request, new string[] { ABAPIAgentMessages.NotLoggedIn });
+
+            //permission check
+            if (!CheckPermission(GenericController.Permissions.Update.ToString()))
+                APIResponder.WriteForbidden(request, new string[] { ABAPIAgentMessages.PermissionDenied });
+
+            //check repository
+            if (_dataRepository == null)
+                return APIResponder.WriteInternalServerError(request, new string[] { ABAPIAgentMessages.InvalidRepository });
+
+            //check input
+            if (updaterequest == null)
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.UpdateErrorInvalidInput });
+            if (updaterequest.keys == null)
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.UpdateErrorInvalidKeys });
+            if (updaterequest.item == null)
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.UpdateErrorInvalidItem });
+
+            //load item
+            T found = (T)_dataRepository.Find(updaterequest.keys);
+            if (found == null)
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.CanNotLoadEntity });
+
+            //check concurrency differences
+            IDictionary<string, object> valesChanged = new Dictionary<string, object>();
+            if (updaterequest.previousitem != null)
+            {
+                IDictionary<string, object> originalDbPropertyValues = _dataRepository.Helper.GetPropertyValues((T)updaterequest.previousitem);
+                if (_dataRepository.Helper.ArePropertyValuesChanged((T)updaterequest.item, originalDbPropertyValues))
+                {
+                    IDictionary<string, object> actualDbPropertyValues = _dataRepository.Helper.GetPropertyValues((T)updaterequest.item);
+                    Dictionary<string, object> ret = new Dictionary<string, object>();
+                    foreach (KeyValuePair<string, object> entry in actualDbPropertyValues)
+                    {
+                        if (!valesChanged.ContainsKey(entry.Key) && originalDbPropertyValues.ContainsKey(entry.Key))
+                        {
+                            if (actualDbPropertyValues[entry.Key].ToString() != originalDbPropertyValues[entry.Key].ToString())
+                            {
+                                valesChanged.Add(entry.Key, originalDbPropertyValues[entry.Key]);
+                            }
+                        }
+                    }
+                    return APIResponder.WriteConflict(request, new string[] { ABAPIAgentMessages.UpdateWarningConcurrency, new JavaScriptSerializer().Serialize(valesChanged) });
+                }
+            }
+
+            //set found values
+            IDictionary<string, object> propertyValues = _dataRepository.Helper.GetPropertyValues(updaterequest.item);
+            foreach (KeyValuePair<string, object> entry in propertyValues)
+            {
+                PropertyInfo property = t.GetProperty(entry.Key);
+                property.SetValue(found, property.GetValue(updaterequest.item, null), null);
+            }
+
+            //try to udpate an item
+            string exceptionStackTrace = null;
+            string[] errorst = new string[] { };
+            if (_dataRepository.Update(ref errorst, ref exceptionStackTrace, found))
+                return APIResponder.WriteOK(request, new GenericDataControllerRequestResponse<T>.PostUpdateResponse()
+                {
+                    updated = true
+                });
+            else
+            {
+                if (errorst.Length > 0)
+                    errors = errors.Concat(errorst).ToArray();
+                else if (!String.IsNullOrEmpty(exceptionStackTrace))
+                    errors = errors.Concat(new string[] { exceptionStackTrace }).ToArray();
+                else
+                    errors = errors.Concat(new string[] { ABAPIAgentMessages.UpdateErrorUnknown }).ToArray();
+
+                return APIResponder.WriteBadRequest(request, errors);
+            }
+        }
+
+        /// <summary>
+        /// Remove an item
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="removerequest"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [ActionName("remove")]
+        public HttpResponseMessage Remove(HttpRequestMessage request, GenericDataControllerRequestResponse<T>.PostRemoveRequest removerequest)
+        {
+            string[] errors = new string[] { };
+
+            Type t = typeof(T);
+
+            //check login
+            if (!APIAgent.IsLogin(authToken))
+                return APIResponder.WriteForbidden(request, new string[] { ABAPIAgentMessages.NotLoggedIn });
+
+            //permission check
+            if (!CheckPermission(GenericController.Permissions.Update.ToString()))
+                APIResponder.WriteForbidden(request, new string[] { ABAPIAgentMessages.PermissionDenied });
+
+            //check repository
+            if (_dataRepository == null)
+                return APIResponder.WriteInternalServerError(request, new string[] { ABAPIAgentMessages.InvalidRepository });
+
+            //check input
+            if (removerequest == null)
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.RemoveErrorInvalidInput });
+            if (removerequest.keys == null)
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.RemoveErrorInvalidKeys });
+
+            //load item
+            T found = (T)_dataRepository.Find(removerequest.keys);
+            if (found == null)
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.CanNotLoadEntity });
+
+            //try to remove an item
+            string exceptionStackTrace = null;
+            string[] errorst = new string[] { };
+            if (_dataRepository.Remove(ref errorst, ref exceptionStackTrace, found))
+                return APIResponder.WriteOK(request, new GenericDataControllerRequestResponse<T>.PostRemoveResponse()
+                {
+                    removed = true
+                });
+            else
+            {
+                if (errorst.Length > 0)
+                    errors = errors.Concat(errorst).ToArray();
+                else if (!String.IsNullOrEmpty(exceptionStackTrace))
+                    errors = errors.Concat(new string[] { exceptionStackTrace }).ToArray();
+                else
+                    errors = errors.Concat(new string[] { ABAPIAgentMessages.RemoveErrorUnknown }).ToArray();
+
+                return APIResponder.WriteBadRequest(request, errors);
+            }
         }
 
     }

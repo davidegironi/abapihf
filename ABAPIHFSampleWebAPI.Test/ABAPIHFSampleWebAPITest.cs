@@ -34,6 +34,10 @@ namespace AB.APIHFSample.WebAPI.Test
         private IMongoCollection<BsonDocument> _collection_loggerevents = null;
         private IMongoCollection<BsonDocument> _collection_loggersql = null;
 
+        private ABAPIHFSampleModel _APIHFSampleModel = null;
+
+        private Assembly application = null;
+
         public ABAPIHFSampleWebAPITest()
         {
             //initialize mini models
@@ -62,6 +66,18 @@ namespace AB.APIHFSample.WebAPI.Test
             _loggerSQLDatabase = _loggerSQLClient.GetDatabase(MongoUrl.Create(loggerSQLConnectionString).DatabaseName);
             _collection_loggersql = _logwebAccessDatabase.GetCollection<BsonDocument>("log_loggersql");
 
+            application = Assembly.LoadFrom("../../../ABAPIHFSampleWebAPI/bin/ABAPIHFSampleWebAPI.dll");
+
+            _APIHFSampleModel = new ABAPIHFSampleModel(
+                       true,
+                       true,
+                       ConfigurationManager.AppSettings["loggerSQLConnectionString"].ToString(),
+                       null,
+                       application.GetName().Name,
+                       null,
+                       10,
+                       true);
+
             SetDefaultInjector();
         }
 
@@ -79,20 +95,10 @@ namespace AB.APIHFSample.WebAPI.Test
         /// <param name="loadSBUserLoginSample"></param>
         public void SetDefaultInjector(bool loadSBUserLoginSample)
         {
-            Assembly application = Assembly.LoadFrom("../../../ABAPIHFSampleWebAPI/bin/ABAPIHFSampleWebAPI.dll");
-
             //Injected Objects
             IDictionary<string, object> injObjects = new Dictionary<string, object>()
             {
-                 { typeof(ABAPIHFSampleModel).Name, new ABAPIHFSampleModel(
-                       true,
-                       true,
-                       ConfigurationManager.AppSettings["loggerSQLConnectionString"].ToString(),
-                       null,
-                       application.GetName().Name,
-                       null,
-                       10,
-                       true) }
+                 { typeof(ABAPIHFSampleModel).Name, _APIHFSampleModel }
             };
 
             string userLoginPath = ConfigurationManager.AppSettings["userLoginPath"].ToString();

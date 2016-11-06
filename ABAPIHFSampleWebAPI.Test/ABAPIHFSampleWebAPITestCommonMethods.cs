@@ -34,6 +34,9 @@ namespace AB.APIHFSample.WebAPI.Test
         private string _applicationModule2Permission1 = "permissionx";
         private string _applicationModule3 = "ABPermissionsController";
         private string _applicationModule3Permission1 = CustomPermissions.ViewAllApplication.ToString();
+        private string _applicationModule4 = "Table1Controller";
+        private string _applicationModule4Permission1 = GenericController.Permissions.View.ToString();
+        private string _applicationModule4Permission2 = GenericController.Permissions.Update.ToString();
 
         /// <summary>
         /// Do a login
@@ -200,6 +203,38 @@ namespace AB.APIHFSample.WebAPI.Test
             _modelminiUGP.PermissionsMembers.Add(new ugp_permissionsmember()
             {
                 permissions_id = applicationModule2Permission1.permissions_id,
+                permissionsmembers_allowdeny = 1,
+                users_id = null,
+                groups_id = null
+            });
+            ugp_module applicationModule4 = new ugp_module()
+            {
+                applications_id = application.applications_id,
+                modules_name = _applicationModule4
+            };
+            _modelminiUGP.Modules.Add(applicationModule4);
+            ugp_permission applicationModule4Permission1 = new ugp_permission()
+            {
+                modules_id = applicationModule4.modules_id,
+                permissions_name = _applicationModule4Permission1
+            };
+            _modelminiUGP.Permissions.Add(applicationModule4Permission1);
+            ugp_permission applicationModule4Permission2 = new ugp_permission()
+            {
+                modules_id = applicationModule4.modules_id,
+                permissions_name = _applicationModule4Permission2
+            };
+            _modelminiUGP.Permissions.Add(applicationModule4Permission2);
+            _modelminiUGP.PermissionsMembers.Add(new ugp_permissionsmember()
+            {
+                permissions_id = applicationModule4Permission1.permissions_id,
+                permissionsmembers_allowdeny = 1,
+                users_id = null,
+                groups_id = null
+            });
+            _modelminiUGP.PermissionsMembers.Add(new ugp_permissionsmember()
+            {
+                permissions_id = applicationModule4Permission2.permissions_id,
                 permissionsmembers_allowdeny = 1,
                 users_id = null,
                 groups_id = null

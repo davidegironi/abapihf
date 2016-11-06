@@ -244,7 +244,6 @@ ModelManifest.xml
 # FAKE - F# Make
 .fake/
 
-
 # packages Ext
 !packages/Ext/
 
@@ -254,4 +253,6 @@ _DevTools/TestResult.xml
 
 # App.config
 App.*.config
+
+# Other
 Web.*.config

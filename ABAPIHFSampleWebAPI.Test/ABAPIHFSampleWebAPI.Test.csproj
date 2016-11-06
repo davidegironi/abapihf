@@ -184,6 +184,7 @@
     <Otherwise />
   </Choose>
   <ItemGroup>
+    <Compile Include="ABAPIHFSampleWebAPITest.GenericDataController.cs" />
     <Compile Include="ABAPIHFSampleWebAPITest.ABAuthController.cs" />
     <Compile Include="ABAPIHFSampleWebAPITest.ABAPIJsonWebToken.cs" />
     <Compile Include="ABAPIHFSampleWebAPITestCommonMethods.cs" />

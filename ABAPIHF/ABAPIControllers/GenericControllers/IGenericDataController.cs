@@ -15,6 +15,10 @@ namespace AB.API.HF
         where M : class
         where R : IGenericDataRepository<T, M>
     {
-        HttpResponseMessage Get(HttpRequestMessage request);
+        HttpResponseMessage List(HttpRequestMessage request, GenericDataControllerRequestResponse<T>.PostListRequest listrequest);
+        HttpResponseMessage Find(HttpRequestMessage request, GenericDataControllerRequestResponse<T>.PostFindRequest findrequest);
+        HttpResponseMessage Add(HttpRequestMessage request, GenericDataControllerRequestResponse<T>.PostAddRequest addrequest);
+        HttpResponseMessage Update(HttpRequestMessage request, GenericDataControllerRequestResponse<T>.PostUpdateRequest updaterequest);
+        HttpResponseMessage Remove(HttpRequestMessage request, GenericDataControllerRequestResponse<T>.PostRemoveRequest removerequest);
     }
 }

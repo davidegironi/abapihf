@@ -184,10 +184,10 @@ namespace AB.API.HF
 
             //get current user
             _userData = _apiAgent.Get(_apiAgent.GetUsernameByToken(authToken));
-            
+
             //get is login status
             _isLogin = _apiAgent.IsLogin(authToken);
-            
+
             //load permissions
             if (injector.IsPermissionsEnabled)
             {
@@ -313,7 +313,7 @@ namespace AB.API.HF
                 return false;
             if (String.IsNullOrEmpty(permission))
                 return false;
-            
+
             if (application == APIAgent.ApplicationName)
                 return (_permissions.ContainsKey(module) ? (_permissions[module].Contains(permission) ? true : false) : false);
             else

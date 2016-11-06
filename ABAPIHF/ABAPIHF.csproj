@@ -188,6 +188,8 @@
     <Compile Include="ABAPIControllers\ABAPIAuthSignUpController.cs" />
     <Compile Include="ABAPIControllers\ABAPIAuthRestoreController.cs" />
     <Compile Include="ABAPIControllers\ABAPINotFoundController.cs" />
+    <Compile Include="ABAPIControllers\GenericControllers\GenericDataControllerRequestResponse.cs" />
+    <Compile Include="ABAPIHelpers\ABAPIDataExpressionHelper.cs" />
     <Compile Include="ABAPIHelpers\ABAPILicenseCheck.cs" />
     <Compile Include="ABAPIHelpers\ABAPIHttpHelper.cs" />
     <Compile Include="ABAPIHelpers\ABAPIAppConfig.cs" />

@@ -73,6 +73,11 @@ namespace AB.API.HF
             config.MapHttpAttributeRoutes();
 
             config.Routes.MapHttpRoute(
+                name: "DataActions",
+                routeTemplate: (!String.IsNullOrEmpty(baseUri) ? baseUri + "/" : "") + "{controller}/{action}"
+            );
+
+            config.Routes.MapHttpRoute(
                 name: "DefaultApi",
                 routeTemplate: (!String.IsNullOrEmpty(baseUri) ? baseUri + "/" : "") + "{controller}/{id}",
                 defaults: new { id = RouteParameter.Optional }
@@ -83,6 +88,7 @@ namespace AB.API.HF
                 routeTemplate: "{*uri}",
                 defaults: new { controller = "ABNotFound", action = "NotFound", httpMethod = "*" }
             );
+
         }
 
     }

@@ -51,8 +51,8 @@ namespace AB.API.HF.Controllers
         public class PostResponse
         {
             public bool upserted { get; set; }
-
         }
+
         /// <summary>
         /// Constructor
         /// </summary>
@@ -140,7 +140,10 @@ namespace AB.API.HF.Controllers
 
             //set setting
             if (SetSetting(body.application, body.module, body.setting, body.value))
-                return APIResponder.WriteOK(request, new PostResponse() { upserted = true });
+                return APIResponder.WriteOK(request, new PostResponse()
+                {
+                    upserted = true
+                });
             else
                 return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.InvalidSettingOrErrorUpserting });
         }

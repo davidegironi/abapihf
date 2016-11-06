@@ -157,6 +157,29 @@ namespace AB.API.HF
         }
 
         /// <summary>
+        /// Write a Conflict respose
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="o"></param>
+        /// <returns></returns>
+        public HttpResponseMessage WriteConflict(HttpRequestMessage request, string[] errors)
+        {
+            return WriteErrorsGeneric(HttpStatusCode.Conflict, request, errors);
+        }
+
+        /// <summary>
+        /// Write a Forbidden respose
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="errors"></param>
+        /// <returns></returns>
+        public HttpResponseMessage WriteConflict(string[] errors)
+        {
+            HttpRequestMessage request = ABAPIHttpHelper.BuildHttpRequestMessage();
+            return WriteConflict(request, errors);
+        }
+
+        /// <summary>
         /// Write a InternalServerError respose
         /// </summary>
         /// <param name="request"></param>
