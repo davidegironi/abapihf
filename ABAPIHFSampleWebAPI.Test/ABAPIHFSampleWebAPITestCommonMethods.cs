@@ -9,7 +9,6 @@ using NUnit.Framework;
 using System.Linq;
 using System.Net.Http;
 using System.Web.Script.Serialization;
-using static AB.API.HF.Controllers.ABAPIPermissionsController;
 
 namespace AB.APIHFSample.WebAPI.Test
 {
@@ -33,7 +32,7 @@ namespace AB.APIHFSample.WebAPI.Test
         private string _applicationModule2 = "TestABPermissionsController";
         private string _applicationModule2Permission1 = "permissionx";
         private string _applicationModule3 = "ABPermissionsController";
-        private string _applicationModule3Permission1 = CustomPermissions.ViewAllApplication.ToString();
+        private string _applicationModule3Permission1 = ABAPIPermissionsController.CustomPermissions.ViewAllApplication.ToString();
         private string _applicationModule4 = "Table1Controller";
         private string _applicationModule4Permission1 = GenericController.Permissions.View.ToString();
         private string _applicationModule4Permission2 = GenericController.Permissions.Update.ToString();

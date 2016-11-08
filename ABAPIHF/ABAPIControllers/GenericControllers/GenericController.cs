@@ -5,6 +5,7 @@
 // Please refer to LICENSE file for licensing information.
 #endregion
 
+using AB.DataConcurrencyHelper;
 using AB.Logger;
 using AB.Permissions;
 using AB.Settings;
@@ -57,6 +58,16 @@ namespace AB.API.HF
         /// Permission client
         /// </summary>
         public ABPermissionsClient PermissionsClient { get { return _permissionsClient; } }
+
+        /// <summary>
+        /// Data Concurrency Helper
+        /// </summary>
+        public ABDataConcurrencyHelper ConcurrencyHelper { get { return _concurrencyHelper; } }
+
+        /// <summary>
+        /// Check if Concurrency Helper is enabled
+        /// </summary>
+        protected bool isConcurrencyHelperEnabled = true;
 
         /// <summary>
         /// Check if Settings are enabled
@@ -137,6 +148,11 @@ namespace AB.API.HF
         /// Settings client
         /// </summary>
         private ABSettingsClient _settingsClient = new ABSettingsClient();
+
+        /// <summary>
+        /// Data Concurrency Helper
+        /// </summary>
+        private ABDataConcurrencyHelper _concurrencyHelper = new ABDataConcurrencyHelper();
 
         /// <summary>
         /// External injected objects
@@ -225,6 +241,23 @@ namespace AB.API.HF
                     }
                 }
             }
+            else
+            {
+                isSettingsEnabled = false;
+            }
+
+            //load concurrency helper
+            if (injector.IsConcurrencyHelperEnabled)
+            {
+                if (isConcurrencyHelperEnabled)
+                {
+                    _concurrencyHelper = new ABDataConcurrencyHelper(injector.ConcurrencyHelperConnectionString);
+                }
+            }
+            else
+            {
+                isConcurrencyHelperEnabled = false;
+            }
 
             //initialize logger
             if (injector.IsLoggerEventsEnabled)
@@ -234,12 +267,20 @@ namespace AB.API.HF
                     LoggerEvents = new ABLoggerEvents(injector.LoggerEventsConnectionString, (_userData != null ? _userData.userinfo.LogUsername : ABAPIAgent.GuestUsername), injector.Application.GetName().Name, this.GetType().Name);
                 }
             }
+            else
+            {
+                isLoggerEventsEnabled = false;
+            }
             if (injector.IsLoggerSQLEnabled)
             {
                 if (isLoggerSQLEnabled)
                 {
                     LoggerSQL = new ABLoggerSQL(injector.LoggerSQLConnectionString, (_userData != null ? _userData.userinfo.LogUsername : ABAPIAgent.GuestUsername), injector.Application.GetName().Name, this.GetType().Name);
                 }
+            }
+            else
+            {
+                isLoggerSQLEnabled = false;
             }
 
             //set repsponder

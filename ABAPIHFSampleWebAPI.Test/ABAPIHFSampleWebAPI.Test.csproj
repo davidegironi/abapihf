@@ -184,6 +184,7 @@
     <Otherwise />
   </Choose>
   <ItemGroup>
+    <Compile Include="ABAPIHFSampleWebAPITest.ABAPIConcurrencyHelper.cs" />
     <Compile Include="ABAPIHFSampleWebAPITest.GenericDataController.cs" />
     <Compile Include="ABAPIHFSampleWebAPITest.ABAuthController.cs" />
     <Compile Include="ABAPIHFSampleWebAPITest.ABAPIJsonWebToken.cs" />
@@ -226,10 +227,6 @@
   <ItemGroup>
     <Content Include="..\packages\Ext\ABUserLoginFaker\ABUserLoginFaker.dll">
       <Link>ABUserLoginFaker.dll</Link>
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Include="..\packages\Ext\ABUserLoginPassAPI\ABUserLoginPassAPI.dll">
-      <Link>ABUserLoginPassAPI.dll</Link>
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

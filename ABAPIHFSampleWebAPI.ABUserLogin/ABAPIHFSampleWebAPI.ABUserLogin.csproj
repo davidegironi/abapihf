@@ -7,7 +7,7 @@
     <ProjectGuid>{21BE77F8-44F4-4256-A9B0-208AD4632C50}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>ABAPIHFSampleWebAPI.ABUserLogin</RootNamespace>
+    <RootNamespace>AB.UserLogin</RootNamespace>
     <AssemblyName>ABAPIHFSampleWebAPI.ABUserLogin</AssemblyName>
     <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>

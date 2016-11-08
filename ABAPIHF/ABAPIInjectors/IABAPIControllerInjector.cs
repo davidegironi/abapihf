@@ -18,6 +18,7 @@ namespace AB.API.HF
         bool IsWebLoggerExceptionsEnabled { get; }
         bool IsPermissionsEnabled { get; }
         bool IsSettingsEnabled { get; }
+        bool IsConcurrencyHelperEnabled { get; }
         bool IsLoggerEventsEnabled { get; }
         bool IsLoggerSQLEnabled { get; }
         string TokenSecret { get; }
@@ -26,6 +27,7 @@ namespace AB.API.HF
         string APIAgentConnectionString { get; }
         string PermissionsConnectionString { get; }
         string SettingsConnectionString { get; }
+        string ConcurrencyHelperConnectionString { get; }
         string LoggerEventsConnectionString { get; }
         string LoggerSQLConnectionString { get; }
         string UserLoginPath { get; }

@@ -204,6 +204,7 @@
     <Compile Include="Controllers\ABAuthChangeController.cs" />
     <Compile Include="Controllers\ABAuthRestoreController.cs" />
     <Compile Include="Controllers\ABNotFoundController.cs" />
+    <Compile Include="Controllers\ABConcurrencyHelperController.cs" />
     <Compile Include="Controllers\ABPermissionsController.cs" />
     <Compile Include="Controllers\ABSettingsController.cs" />
     <Compile Include="Controllers\ABAuthController.cs" />

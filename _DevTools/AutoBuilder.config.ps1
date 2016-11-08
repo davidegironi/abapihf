@@ -6,7 +6,7 @@ $solutionName = "ABAPIHF"
 $versionMajor = "1"
 $versionMinor = "0"
 $versionBuild = GetVersionBuild
-$versionRevision = "3"
+$versionRevision = "4"
 #build version number
 $assemblyVersion = GetVersion $versionMajor $versionMinor $versionBuild $versionRevision
 $fileVersion = $assemblyVersion
@@ -44,12 +44,26 @@ $builds = @(
 			},
 			@{
 				Name = "ABAPIHFSampleWebAPI";
+			},
+			@{
+				Name = "ABAPIHFSampleWebAPI.ABUserLogin";
+			},
+			@{
+				Name = "ABAPIHFSampleWebAPI.Test";
+			},
+			@{
+				Name = "ABAPIHFSampleWebAPI.TestConsole";
 			}
 		);
 		#files to include in the release binary package
 		ReleaseBinIncludeFiles = @();
 		#unit tests to run
-		Tests = @();
+		Tests = @(
+			@{
+				Name = "ABAPIHFSampleWebAPI.Test";
+				TestDll = "ABAPIHFSampleWebAPI.Test.dll"
+			}
+		);
 		#commands to run before packaging of the release source
 		ReleaseSrcCmd = @(
 			@{
@@ -57,9 +71,6 @@ $builds = @(
 			},
 			@{
 				Cmd = ".\dbsql-backupsqlschema.bat ..\..\"
-			},
-			@{
-				Cmd = "xcopy ..\..\_DBDump\* Working\Src\_DBDump\ /s /e /y"
 			}
 		);
 		#commands to run before packaging of the release source

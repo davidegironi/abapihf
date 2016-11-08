@@ -39,6 +39,31 @@ namespace AB.API.HF
         }
 
         /// <summary>
+        /// Post CanAdd request
+        /// </summary>
+        public class PostCanAddRequest
+        {
+            public T item { get; set; }
+        }
+
+        /// <summary>
+        /// Post CanUpdate request
+        /// </summary>
+        public class PostCanUpdateRequest
+        {
+            public object[] keys { get; set; }
+            public T item { get; set; }
+        }
+
+        /// <summary>
+        /// Post CanRemove request
+        /// </summary>
+        public class PostCanRemoveRequest
+        {
+            public object[] keys { get; set; }
+        }
+
+        /// <summary>
         /// Post Add request
         /// </summary>
         public class PostAddRequest
@@ -47,7 +72,7 @@ namespace AB.API.HF
         }
 
         /// <summary>
-        /// Post update request
+        /// Post Update request
         /// </summary>
         public class PostUpdateRequest
         {
@@ -57,7 +82,7 @@ namespace AB.API.HF
         }
 
         /// <summary>
-        /// Post remove request
+        /// Post Remove request
         /// </summary>
         public class PostRemoveRequest
         {
@@ -81,16 +106,40 @@ namespace AB.API.HF
         }
 
         /// <summary>
+        /// Post CanAdd response
+        /// </summary>
+        public class PostCanAddResponse
+        {
+            public bool canadd { get; set; }
+        }
+
+        /// <summary>
+        /// Post CanUpdate response
+        /// </summary>
+        public class PostCanUpdateResponse
+        {
+            public bool canupdate { get; set; }
+        }
+
+        /// <summary>
+        /// Post CanRemove response
+        /// </summary>
+        public class PostCanRemoveResponse
+        {
+            public bool canremove { get; set; }
+        }
+
+        /// <summary>
         /// Post Add response
         /// </summary>
         public class PostAddResponse
         {
-            public bool inserted { get; set; }
+            public bool added { get; set; }
             public object[] keys { get; set; }
         }
 
         /// <summary>
-        /// Post update response
+        /// Post Update response
         /// </summary>
         public class PostUpdateResponse
         {
@@ -98,7 +147,7 @@ namespace AB.API.HF
         }
 
         /// <summary>
-        /// Post remove response
+        /// Post Remove response
         /// </summary>
         public class PostRemoveResponse
         {

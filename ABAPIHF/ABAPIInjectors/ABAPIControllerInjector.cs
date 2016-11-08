@@ -20,6 +20,7 @@ namespace AB.API.HF
             public bool IsWebLoggerExceptionsEnabled { get; set; }
             public bool IsPermissionsEnabled { get; set; }
             public bool IsSettingsEnabled { get; set; }
+            public bool IsConcurrencyHelperEnabled { get; set; }
             public bool IsLoggerEventsEnabled { get; set; }
             public bool IsLoggerSQLEnabled { get; set; }
             public string TokenSecret { get; set; }
@@ -28,6 +29,7 @@ namespace AB.API.HF
             public string APIAgentConnectionString { get; set; }
             public string PermissionsConnectionString { get; set; }
             public string SettingsConnectionString { get; set; }
+            public string ConcurrencyHelperConnectionString { get; set; }
             public string LoggerEventsConnectionString { get; set; }
             public string LoggerSQLConnectionString { get; set; }
             public object[] UserLoginArgs { get; set; }
@@ -47,6 +49,7 @@ namespace AB.API.HF
         protected bool _isWebLoggerExceptionsEnabled = false;
         protected bool _isPermissionsEnabled = false;
         protected bool _isSettingsEnabled = false;
+        protected bool _isConcurrencyHelperEnabled = false;
         protected bool _isLoggerEventsEnabled = false;
         protected bool _isLoggerSQLEnabled = false;
         protected string _tokenSecret = null;
@@ -55,6 +58,7 @@ namespace AB.API.HF
         protected string _apiAgentConnectionString = null;
         protected string _permissionsConnectionString = null;
         protected string _settingsConnectionString = null;
+        protected string _concurrencyHelperConnectionString = null;
         protected string _loggerEventsConnectionString = null;
         protected string _loggerSQLConnectionString = null;
         protected string _userLoginPath = null;
@@ -67,6 +71,7 @@ namespace AB.API.HF
         public bool IsWebLoggerExceptionsEnabled { get { return _isWebLoggerExceptionsEnabled; } }
         public bool IsPermissionsEnabled { get { return _isPermissionsEnabled; } }
         public bool IsSettingsEnabled { get { return _isSettingsEnabled; } }
+        public bool IsConcurrencyHelperEnabled { get { return _isConcurrencyHelperEnabled; } }
         public bool IsLoggerEventsEnabled { get { return _isLoggerEventsEnabled; } }
         public bool IsLoggerSQLEnabled { get { return _isLoggerSQLEnabled; } }
         public string TokenSecret { get { return _tokenSecret; } }
@@ -75,6 +80,7 @@ namespace AB.API.HF
         public string APIAgentConnectionString { get { return _apiAgentConnectionString; } }
         public string PermissionsConnectionString { get { return _permissionsConnectionString; } }
         public string SettingsConnectionString { get { return _settingsConnectionString; } }
+        public string ConcurrencyHelperConnectionString { get { return _concurrencyHelperConnectionString; } }
         public string LoggerEventsConnectionString { get { return _loggerEventsConnectionString; } }
         public string LoggerSQLConnectionString { get { return _loggerSQLConnectionString; } }
         public string UserLoginPath { get { return _userLoginPath; } }
@@ -91,6 +97,7 @@ namespace AB.API.HF
         /// <param name="isWebLoggerExceptionsEnabled"></param>
         /// <param name="isPermissionsEnabled"></param>
         /// <param name="isSettingsEnabled"></param>
+        /// <param name="isConcurrencyHelperEnabled"></param>
         /// <param name="isLoggerEventsEnabled"></param>
         /// <param name="isLoggerSQLEnabled"></param>
         /// <param name="tokenSecret"></param>
@@ -99,6 +106,7 @@ namespace AB.API.HF
         /// <param name="apiAgentConnectionString"></param>
         /// <param name="permissionsConnectionString"></param>
         /// <param name="settingsConnectionString"></param>
+        /// <param name="concurrencyHelperConnectionString"></param>
         /// <param name="loggerEventsConnectionString"></param>
         /// <param name="loggerSQLConnectionString"></param>
         /// <param name="userLoginPath"></param>
@@ -111,6 +119,7 @@ namespace AB.API.HF
             bool isWebLoggerExceptionsEnabled,
             bool isPermissionsEnabled,
             bool isSettingsEnabled,
+            bool isConcurrencyHelperEnabled,
             bool isLoggerEventsEnabled,
             bool isLoggerSQLEnabled,
             string tokenSecret,
@@ -119,6 +128,7 @@ namespace AB.API.HF
             string apiAgentConnectionString,
             string permissionsConnectionString,
             string settingsConnectionString,
+            string concurrencyHelperConnectionString,
             string loggerEventsConnectionString,
             string loggerSQLConnectionString,
             string userLoginPath,
@@ -131,6 +141,7 @@ namespace AB.API.HF
             this._isWebLoggerExceptionsEnabled = isWebLoggerExceptionsEnabled;
             this._isPermissionsEnabled = isPermissionsEnabled;
             this._isSettingsEnabled = isSettingsEnabled;
+            this._isConcurrencyHelperEnabled = isConcurrencyHelperEnabled;
             this._isLoggerEventsEnabled = isLoggerEventsEnabled;
             this._isLoggerSQLEnabled = isLoggerSQLEnabled;
             this._tokenSecret = tokenSecret;
@@ -139,6 +150,7 @@ namespace AB.API.HF
             this._apiAgentConnectionString = apiAgentConnectionString;
             this._permissionsConnectionString = permissionsConnectionString;
             this._settingsConnectionString = settingsConnectionString;
+            this._concurrencyHelperConnectionString = concurrencyHelperConnectionString;
             this._loggerEventsConnectionString = loggerEventsConnectionString;
             this._loggerSQLConnectionString = loggerSQLConnectionString;
             this._userLoginPath = userLoginPath;
@@ -179,6 +191,7 @@ namespace AB.API.HF
                 apiInjectorConfig.IsWebLoggerExceptionsEnabled,
                 apiInjectorConfig.IsPermissionsEnabled,
                 apiInjectorConfig.IsSettingsEnabled,
+                apiInjectorConfig.IsConcurrencyHelperEnabled,
                 apiInjectorConfig.IsLoggerEventsEnabled,
                 apiInjectorConfig.IsLoggerSQLEnabled,
                 apiInjectorConfig.TokenSecret,
@@ -187,6 +200,7 @@ namespace AB.API.HF
                 apiInjectorConfig.APIAgentConnectionString,
                 apiInjectorConfig.PermissionsConnectionString,
                 apiInjectorConfig.SettingsConnectionString,
+                apiInjectorConfig.ConcurrencyHelperConnectionString,
                 apiInjectorConfig.LoggerEventsConnectionString,
                 apiInjectorConfig.LoggerSQLConnectionString,
                 apiInjectorConfig.UserLoginPath,

@@ -82,6 +82,10 @@ namespace AB.API.HF.Controllers
             if (String.IsNullOrEmpty(body.application))
                 body.application = APIAgent.ApplicationName;
 
+            //check settings is enabled
+            if (!isSettingsEnabled)
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.SettingsIsDisabled });
+
             //check different application
             if (body.application != APIAgent.ApplicationName)
             {
@@ -118,6 +122,10 @@ namespace AB.API.HF.Controllers
             //check login
             if (!APIAgent.IsLogin(authToken))
                 return APIResponder.WriteForbidden(request, new string[] { ABAPIAgentMessages.NotLoggedIn });
+
+            //check settings is enabled
+            if (!isSettingsEnabled)
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.SettingsIsDisabled });
 
             //check null application
             if (String.IsNullOrEmpty(body.application))

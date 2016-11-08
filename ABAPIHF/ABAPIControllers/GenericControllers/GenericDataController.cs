@@ -70,7 +70,7 @@ namespace AB.API.HF
         /// <returns></returns>
         [HttpPost]
         [ActionName("list")]
-        public HttpResponseMessage List(HttpRequestMessage request, GenericDataControllerRequestResponse<T>.PostListRequest listrequest)
+        public virtual HttpResponseMessage List(HttpRequestMessage request, GenericDataControllerRequestResponse<T>.PostListRequest listrequest)
         {
             string[] errors = new string[] { };
 
@@ -109,28 +109,12 @@ namespace AB.API.HF
             IGenericDataOrder<T> order = null;
             if (listrequest.orderby != null)
             {
-                foreach (GenericDataControllerRequestResponse<T>.PostListRequest.OrderBy orderby in listrequest.orderby)
+                order = ABAPIDataExpressionHelper.EvalOrder<T, M>(_dataRepository, listrequest.orderby);
+                if (order == null)
                 {
-                    if (!String.IsNullOrEmpty(orderby.selector))
-                    {
-                        Expression<Func<T, object>> selector = ABAPIDataExpressionHelper.EvalOrderSelector<T>(orderby.selector);
-                        if (selector == null)
-                            return APIResponder.WriteBadRequest(request, new string[] { String.Format(ABAPIAgentMessages.ListErrorInvalidOrder, orderby.selector) });
-                        if (order == null)
-                        {
-                            if (orderby.order == GenericDataControllerRequestResponse<T>.PostListRequest.OrderBy.Order.A)
-                                order = _dataRepository.OrderBy(selector);
-                            else
-                                order = _dataRepository.OrderByDescending(selector);
-                        }
-                        else
-                        {
-                            if (orderby.order == GenericDataControllerRequestResponse<T>.PostListRequest.OrderBy.Order.A)
-                                order = order.ThenBy(selector);
-                            else
-                                order = order.ThenByDescending(selector);
-                        }
-                    }
+                    errors = errors.Concat(new string[] { ABAPIAgentMessages.ListErrorInvalidOrder }).ToArray();
+
+                    return APIResponder.WriteBadRequest(request, errors);
                 }
             }
             //perform list
@@ -139,9 +123,9 @@ namespace AB.API.HF
             {
                 ret = _dataRepository.List(expression, order, listrequest.skip, listrequest.take).ToList();
             }
-            catch (Exception exa)
+            catch (Exception ex)
             {
-                errors = errors.Concat(new string[] { ABAPIAgentMessages.ListErrorUnknown }).ToArray();
+                errors = errors.Concat(new string[] { ABAPIAgentMessages.ListErrorUnknown + " " + ex.StackTrace }).ToArray();
 
                 return APIResponder.WriteBadRequest(request, errors);
             }
@@ -161,7 +145,7 @@ namespace AB.API.HF
         /// <returns></returns>
         [HttpPost]
         [ActionName("find")]
-        public HttpResponseMessage Find(HttpRequestMessage request, GenericDataControllerRequestResponse<T>.PostFindRequest findrequest)
+        public virtual HttpResponseMessage Find(HttpRequestMessage request, GenericDataControllerRequestResponse<T>.PostFindRequest findrequest)
         {
             string[] errors = new string[] { };
 
@@ -184,7 +168,12 @@ namespace AB.API.HF
                 return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.FindErrorInvalidKeys });
 
             //load item
-            T found = (T)_dataRepository.Find(findrequest.keys);
+            T found = null;
+            try
+            {
+                found = (T)_dataRepository.Find(findrequest.keys);
+            }
+            catch { }
             if (found == null)
                 return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.CanNotLoadEntity });
 
@@ -196,6 +185,188 @@ namespace AB.API.HF
         }
 
         /// <summary>
+        /// Can Add an item
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="canaddrequest"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [ActionName("canadd")]
+        public virtual HttpResponseMessage CanAdd(HttpRequestMessage request, GenericDataControllerRequestResponse<T>.PostCanAddRequest canaddrequest)
+        {
+            string[] errors = new string[] { };
+
+            Type t = typeof(T);
+
+            //check login
+            if (!APIAgent.IsLogin(authToken))
+                return APIResponder.WriteForbidden(request, new string[] { ABAPIAgentMessages.NotLoggedIn });
+
+            //permission check
+            if (!CheckPermission(GenericController.Permissions.Update.ToString()))
+                APIResponder.WriteForbidden(request, new string[] { ABAPIAgentMessages.PermissionDenied });
+
+            //check repository
+            if (_dataRepository == null)
+                return APIResponder.WriteInternalServerError(request, new string[] { ABAPIAgentMessages.InvalidRepository });
+
+            //check input
+            if (canaddrequest == null)
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.CanAddErrorInvalidInput });
+            if (canaddrequest.item == null)
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.CanAddErrorInvalidItem });
+
+            //check can add an item
+            string[] errorst = new string[] { };
+            if (_dataRepository.CanAdd(ref errorst, canaddrequest.item))
+            {
+                return APIResponder.WriteOK(request, new GenericDataControllerRequestResponse<T>.PostCanAddResponse()
+                {
+                    canadd = true
+                });
+            }
+            else
+            {
+                if (errorst.Length > 0)
+                    errors = errors.Concat(errorst).ToArray();
+                else
+                    errors = errors.Concat(new string[] { ABAPIAgentMessages.CanAddErrorUnknown }).ToArray();
+
+                return APIResponder.WriteBadRequest(request, errors);
+            }
+        }
+
+        /// <summary>
+        /// Can Update an item
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="canupdaterequest"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [ActionName("canupdate")]
+        public virtual HttpResponseMessage CanUpdate(HttpRequestMessage request, GenericDataControllerRequestResponse<T>.PostCanUpdateRequest canupdaterequest)
+        {
+            string[] errors = new string[] { };
+
+            Type t = typeof(T);
+
+            //check login
+            if (!APIAgent.IsLogin(authToken))
+                return APIResponder.WriteForbidden(request, new string[] { ABAPIAgentMessages.NotLoggedIn });
+
+            //permission check
+            if (!CheckPermission(GenericController.Permissions.Update.ToString()))
+                APIResponder.WriteForbidden(request, new string[] { ABAPIAgentMessages.PermissionDenied });
+
+            //check repository
+            if (_dataRepository == null)
+                return APIResponder.WriteInternalServerError(request, new string[] { ABAPIAgentMessages.InvalidRepository });
+
+            //check input
+            if (canupdaterequest == null)
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.CanUpdateErrorInvalidInput });
+            if (canupdaterequest.keys == null)
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.CanUpdateErrorInvalidKeys });
+            if (canupdaterequest.item == null)
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.CanUpdateErrorInvalidItem });
+
+            //load item
+            T found = null;
+            try
+            {
+                found = (T)_dataRepository.Find(canupdaterequest.keys);
+            }
+            catch { }
+            if (found == null)
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.CanNotLoadEntity });
+
+            //set found values
+            IDictionary<string, object> propertyValues = _dataRepository.Helper.GetPropertyValues(canupdaterequest.item);
+            foreach (KeyValuePair<string, object> entry in propertyValues)
+            {
+                PropertyInfo property = t.GetProperty(entry.Key);
+                property.SetValue(found, property.GetValue(canupdaterequest.item, null), null);
+            }
+
+            //check can update an item
+            string[] errorst = new string[] { };
+            if (_dataRepository.CanUpdate(ref errorst, found))
+                return APIResponder.WriteOK(request, new GenericDataControllerRequestResponse<T>.PostCanUpdateResponse()
+                {
+                    canupdate = true
+                });
+            else
+            {
+                if (errorst.Length > 0)
+                    errors = errors.Concat(errorst).ToArray();
+                else
+                    errors = errors.Concat(new string[] { ABAPIAgentMessages.CanUpdateErrorUnknown }).ToArray();
+
+                return APIResponder.WriteBadRequest(request, errors);
+            }
+        }
+
+        /// <summary>
+        /// Can Remove an item
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="canremoverequest"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [ActionName("canremove")]
+        public virtual HttpResponseMessage CanRemove(HttpRequestMessage request, GenericDataControllerRequestResponse<T>.PostCanRemoveRequest canremoverequest)
+        {
+            string[] errors = new string[] { };
+
+            Type t = typeof(T);
+
+            //check login
+            if (!APIAgent.IsLogin(authToken))
+                return APIResponder.WriteForbidden(request, new string[] { ABAPIAgentMessages.NotLoggedIn });
+
+            //permission check
+            if (!CheckPermission(GenericController.Permissions.Update.ToString()))
+                APIResponder.WriteForbidden(request, new string[] { ABAPIAgentMessages.PermissionDenied });
+
+            //check repository
+            if (_dataRepository == null)
+                return APIResponder.WriteInternalServerError(request, new string[] { ABAPIAgentMessages.InvalidRepository });
+
+            //check input
+            if (canremoverequest == null)
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.CanRemoveErrorInvalidInput });
+            if (canremoverequest.keys == null)
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.CanRemoveErrorInvalidKeys });
+
+            //load item
+            T found = null;
+            try
+            {
+                found = (T)_dataRepository.Find(canremoverequest.keys);
+            }
+            catch { }
+            if (found == null)
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.CanNotLoadEntity });
+
+            //check can remove an item
+            string[] errorst = new string[] { };
+            if (_dataRepository.CanRemove(ref errorst, found))
+                return APIResponder.WriteOK(request, new GenericDataControllerRequestResponse<T>.PostCanRemoveResponse()
+                {
+                    canremove = true
+                });
+            else
+            {
+                if (errorst.Length > 0)
+                    errors = errors.Concat(errorst).ToArray();
+                else
+                    errors = errors.Concat(new string[] { ABAPIAgentMessages.CanRemoveErrorUnknown }).ToArray();
+
+                return APIResponder.WriteBadRequest(request, errors);
+            }
+        }
+
+        /// <summary>
         /// Add an item
         /// </summary>
         /// <param name="request"></param>
@@ -203,7 +374,7 @@ namespace AB.API.HF
         /// <returns></returns>
         [HttpPost]
         [ActionName("add")]
-        public HttpResponseMessage Add(HttpRequestMessage request, GenericDataControllerRequestResponse<T>.PostAddRequest addrequest)
+        public virtual HttpResponseMessage Add(HttpRequestMessage request, GenericDataControllerRequestResponse<T>.PostAddRequest addrequest)
         {
             string[] errors = new string[] { };
 
@@ -248,7 +419,7 @@ namespace AB.API.HF
                 //write out response
                 return APIResponder.WriteOK(request, new GenericDataControllerRequestResponse<T>.PostAddResponse()
                 {
-                    inserted = true,
+                    added = true,
                     keys = selectedKeys
                 });
             }
@@ -273,7 +444,7 @@ namespace AB.API.HF
         /// <returns></returns>
         [HttpPost]
         [ActionName("update")]
-        public HttpResponseMessage Update(HttpRequestMessage request, GenericDataControllerRequestResponse<T>.PostUpdateRequest updaterequest)
+        public virtual HttpResponseMessage Update(HttpRequestMessage request, GenericDataControllerRequestResponse<T>.PostUpdateRequest updaterequest)
         {
             string[] errors = new string[] { };
 
@@ -300,7 +471,12 @@ namespace AB.API.HF
                 return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.UpdateErrorInvalidItem });
 
             //load item
-            T found = (T)_dataRepository.Find(updaterequest.keys);
+            T found = null;
+            try
+            {
+                found = (T)_dataRepository.Find(updaterequest.keys);
+            }
+            catch { }
             if (found == null)
                 return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.CanNotLoadEntity });
 
@@ -364,7 +540,7 @@ namespace AB.API.HF
         /// <returns></returns>
         [HttpPost]
         [ActionName("remove")]
-        public HttpResponseMessage Remove(HttpRequestMessage request, GenericDataControllerRequestResponse<T>.PostRemoveRequest removerequest)
+        public virtual HttpResponseMessage Remove(HttpRequestMessage request, GenericDataControllerRequestResponse<T>.PostRemoveRequest removerequest)
         {
             string[] errors = new string[] { };
 
@@ -389,7 +565,12 @@ namespace AB.API.HF
                 return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.RemoveErrorInvalidKeys });
 
             //load item
-            T found = (T)_dataRepository.Find(removerequest.keys);
+            T found = null;
+            try
+            {
+                found = (T)_dataRepository.Find(removerequest.keys);
+            }
+            catch { }
             if (found == null)
                 return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.CanNotLoadEntity });
 

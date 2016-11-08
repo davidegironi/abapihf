@@ -9,7 +9,6 @@ using AB.Permissions;
 using System;
 using System.Net.Http;
 using System.Web.Http;
-using System.Web.Script.Serialization;
 
 namespace AB.API.HF.Controllers
 {
@@ -21,7 +20,7 @@ namespace AB.API.HF.Controllers
         public enum CustomPermissions { ViewAllApplication }
 
         /// <summary>
-        /// Get body
+        /// Get request
         /// </summary>
         public class GetRequest
         {
@@ -31,7 +30,7 @@ namespace AB.API.HF.Controllers
         }
 
         /// <summary>
-        /// Get body
+        /// Get response
         /// </summary>
         public class GetResponse
         {
@@ -67,6 +66,10 @@ namespace AB.API.HF.Controllers
             if (!APIAgent.IsLogin(authToken))
                 return APIResponder.WriteForbidden(request, new string[] { ABAPIAgentMessages.NotLoggedIn });
 
+            //check permissions is enabled
+            if (permissionsLevel == PermissionsLevel.Disabled)
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.PermissionsIsDisabled });
+
             //check null application
             if (String.IsNullOrEmpty(body.application))
                 body.application = APIAgent.ApplicationName;
@@ -89,7 +92,7 @@ namespace AB.API.HF.Controllers
             //check for permission
             string permission = body.permission;
             if (CheckPermission(body.application, body.module, body.permission))
-                return APIResponder.WriteOK(request, new JavaScriptSerializer().Serialize(new GetResponse() { value = true }));
+                return APIResponder.WriteOK(request, new GetResponse() { value = true });
             else
                 return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.InvalidPermission });
         }
