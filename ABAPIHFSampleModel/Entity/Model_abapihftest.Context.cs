@@ -27,5 +27,6 @@ namespace AB.APIHFSample.Model.Entity
     
         public virtual DbSet<table1> table1 { get; set; }
         public virtual DbSet<table2> table2 { get; set; }
+        public virtual DbSet<table3> table3 { get; set; }
     }
 }

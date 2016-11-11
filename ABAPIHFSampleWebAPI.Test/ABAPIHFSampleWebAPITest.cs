@@ -35,6 +35,7 @@ namespace AB.APIHFSample.WebAPI.Test
         private IMongoCollection<BsonDocument> _collection_loggersql = null;
 
         private ABAPIHFSampleModel _APIHFSampleModel = null;
+        private ABAPIHFSampleLoggedModel _APIHFSampleLoggedModel = null;
 
         private Assembly application = null;
 
@@ -66,7 +67,22 @@ namespace AB.APIHFSample.WebAPI.Test
             _loggerSQLDatabase = _loggerSQLClient.GetDatabase(MongoUrl.Create(loggerSQLConnectionString).DatabaseName);
             _collection_loggersql = _logwebAccessDatabase.GetCollection<BsonDocument>("log_loggersql");
 
-            application = Assembly.LoadFrom("../../../ABAPIHFSampleWebAPI/bin/ABAPIHFSampleWebAPI.dll");
+            if (application == null)
+            {
+                try
+                {
+                    application = Assembly.LoadFrom("../../../ABAPIHFSampleWebAPI/bin/ABAPIHFSampleWebAPI.dll");
+                }
+                catch { }
+            }
+            if (application == null)
+            {
+                try
+                {
+                    application = Assembly.LoadFrom("../ABAPIHFSampleWebAPI/bin/ABAPIHFSampleWebAPI.dll");
+                }
+                catch { }
+            }
 
             _APIHFSampleModel = new ABAPIHFSampleModel(
                        true,
@@ -77,6 +93,19 @@ namespace AB.APIHFSample.WebAPI.Test
                        null,
                        10,
                        true);
+            _APIHFSampleLoggedModel = new ABAPIHFSampleLoggedModel(
+                       true,
+                       true,
+                       ConfigurationManager.AppSettings["loggerSQLConnectionString"].ToString(),
+                       null,
+                       application.GetName().Name,
+                       null,
+                       10,
+                       true);
+
+            _APIHFSampleLoggedModel.Table1.Remove(_APIHFSampleLoggedModel.Table1.List().ToArray());
+            _APIHFSampleLoggedModel.Table2.Remove(_APIHFSampleLoggedModel.Table2.List().ToArray());
+            _APIHFSampleLoggedModel.Table3.Remove(_APIHFSampleLoggedModel.Table3.List().ToArray());
 
             SetDefaultInjector();
         }
@@ -98,7 +127,8 @@ namespace AB.APIHFSample.WebAPI.Test
             //Injected Objects
             IDictionary<string, object> injObjects = new Dictionary<string, object>()
             {
-                 { typeof(ABAPIHFSampleModel).Name, _APIHFSampleModel }
+                 { typeof(ABAPIHFSampleModel).Name, _APIHFSampleModel },
+                 { typeof(ABAPIHFSampleLoggedModel).Name, _APIHFSampleLoggedModel }
             };
 
             string userLoginPath = ConfigurationManager.AppSettings["userLoginPath"].ToString();

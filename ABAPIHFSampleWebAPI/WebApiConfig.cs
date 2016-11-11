@@ -32,6 +32,15 @@ namespace AB.APIHFSample.WebAPI
                        Assembly.GetExecutingAssembly().GetName().Name,
                        null,
                        10,
+                       true) },
+                 { typeof(ABAPIHFSampleLoggedModel).Name, new ABAPIHFSampleLoggedModel(
+                       true,
+                       true,
+                       ConfigurationManager.AppSettings["loggerSQLConnectionString"].ToString(),
+                       null,
+                       Assembly.GetExecutingAssembly().GetName().Name,
+                       null,
+                       10,
                        true) }
             };
 

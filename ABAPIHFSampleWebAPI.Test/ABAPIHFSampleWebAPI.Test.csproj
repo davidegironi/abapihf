@@ -185,6 +185,7 @@
   </Choose>
   <ItemGroup>
     <Compile Include="ABAPIHFSampleWebAPITest.ABAPIConcurrencyHelper.cs" />
+    <Compile Include="ABAPIHFSampleWebAPITest.GenericDataLoggedController.cs" />
     <Compile Include="ABAPIHFSampleWebAPITest.GenericDataController.cs" />
     <Compile Include="ABAPIHFSampleWebAPITest.ABAuthController.cs" />
     <Compile Include="ABAPIHFSampleWebAPITest.ABAPIJsonWebToken.cs" />

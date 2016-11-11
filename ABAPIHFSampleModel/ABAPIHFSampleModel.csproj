@@ -73,6 +73,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="ABAPIHFSampleLoggedModel.cs" />
     <Compile Include="ABAPIHFSampleModel.cs" />
     <Compile Include="Entity\Model_abapihftest.Context.cs">
       <AutoGen>True</AutoGen>
@@ -95,8 +96,12 @@
     <Compile Include="Entity\table2.cs">
       <DependentUpon>Model_abapihftest.tt</DependentUpon>
     </Compile>
+    <Compile Include="Entity\table3.cs">
+      <DependentUpon>Model_abapihftest.tt</DependentUpon>
+    </Compile>
     <Compile Include="FixEfProviderServicesProblem.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Repository\Table3Repository.cs" />
     <Compile Include="Repository\Table2Repository.cs" />
     <Compile Include="Repository\Table1Repository.cs" />
   </ItemGroup>

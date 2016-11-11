@@ -186,17 +186,24 @@ namespace AB.API.HF
 
             Setup();
 
+            //do not continue loading if caller as the following assembly type
+            if (System.Reflection.Assembly.GetEntryAssembly() != null)
+            {
+                if (System.Reflection.Assembly.GetEntryAssembly().GetType("AB.StopLoading.ABStopLoading") != null)
+                    return;
+            }
+
             //get authtoken
             if (HttpContext.Current != null)
                 authToken = HttpContext.Current.Request.Headers[ABAPIAgent.ContentHeaderTokenName];
-#if DEBUG
-            //for test purpose
-            if (_injObjects != null)
+            if (authToken == null)
             {
-                if (_injObjects.ContainsKey(ABAPIAgent.ContentHeaderTokenName))
-                    authToken = _injObjects[ABAPIAgent.ContentHeaderTokenName] as string;
+                if (_injObjects != null)
+                {
+                    if (_injObjects.ContainsKey(ABAPIAgent.ContentHeaderTokenName))
+                        authToken = _injObjects[ABAPIAgent.ContentHeaderTokenName] as string;
+                }
             }
-#endif
 
             //get current user
             _userData = _apiAgent.Get(_apiAgent.GetUsernameByToken(authToken));

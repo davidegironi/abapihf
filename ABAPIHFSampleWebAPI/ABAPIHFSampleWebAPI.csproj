@@ -208,6 +208,7 @@
     <Compile Include="Controllers\ABPermissionsController.cs" />
     <Compile Include="Controllers\ABSettingsController.cs" />
     <Compile Include="Controllers\ABAuthController.cs" />
+    <Compile Include="Controllers\Table3Controller.cs" />
     <Compile Include="Controllers\TestController.cs" />
     <Compile Include="Controllers\TestABPermissionsController.cs" />
     <Compile Include="Controllers\TestABLoggerSQLController.cs" />
@@ -239,6 +240,30 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="ABAPIHFSampleWebAPI.dll.lic">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="ABPermissionsImportBuilder.bat">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="ABPermissionsImportBuilder.config.bat">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="ABPermissionsImporter.bat">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="ABPermissionsImporter.config.bat">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="ABSettingsImportBuilder.bat">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="ABSettingsImportBuilder.config.bat">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="ABSettingsImporter.bat">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="ABSettingsImporter.config.bat">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <None Include="Web.config">
@@ -291,4 +316,8 @@
     <!--Generate transformed config in the output directory-->
     <TransformXml Source="Web.config" Destination="$(OutputPath)Web.config" Transform="Web.$(Configuration).config" />
   </Target>
+  <PropertyGroup>
+    <PostBuildEvent>if exist "$(ProjectDir)ABPermissionsImporter.config.Debug.bat" xcopy "$(ProjectDir)ABPermissionsImporter.config.Debug.bat" "$(TargetDir)ABPermissionsImporter.config.bat" /v /y
+if exist "$(ProjectDir)ABSettingsImporter.config.Debug.bat" xcopy "$(ProjectDir)ABSettingsImporter.config.Debug.bat" "$(TargetDir)ABSettingsImporter.config.bat" /v /y</PostBuildEvent>
+  </PropertyGroup>
 </Project>

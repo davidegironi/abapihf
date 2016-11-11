@@ -65,6 +65,8 @@ namespace AB.API.HF
         public const string RemoveErrorUnknown = "Unknown error removing the item.";
         public const string RemoveErrorInvalidInput = "Invalid input.";
         public const string RemoveErrorInvalidKeys = "Invalid keys.";
-
+        public const string GetLogsErrorInvalidInput = "Invalid input.";
+        public const string GetLogsErrorInvalidKeys = "Invalid keys.";
+        public const string GetLogsErrorUnknown = "Unknown error getting logs.";
     }
 }

@@ -1,15 +1,13 @@
-﻿using AB.Data.Model;
-using AB.APIHFSample.Model.Entity;
+﻿using AB.APIHFSample.Model.Entity;
+using AB.Data.Model;
 using System;
 
 namespace AB.APIHFSample.Model
 {
     public class ABAPIHFSampleModel : GenericDataLoggedModel
     {
-        // Logged Repositories
-        public Table1Repository Table1 { get; private set; }
-
         // Repositories
+        public Table1Repository Table1 { get; private set; }
         public Table2Repository Table2 { get; private set; }
 
         /// <summary>

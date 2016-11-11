@@ -5,7 +5,7 @@ BEGIN
 CREATE DATABASE [tst_abapihftest] ON  PRIMARY 
 ( NAME = N'tst_abapihftest', FILENAME = N'C:\Program Files\Microsoft SQL Server\MSSQL10_50.MSSQLSERVER\MSSQL\DATA\tst_abapihftest.mdf' , SIZE = 3072KB , MAXSIZE = UNLIMITED, FILEGROWTH = 1024KB )
  LOG ON 
-( NAME = N'tst_abapihftest_log', FILENAME = N'C:\Program Files\Microsoft SQL Server\MSSQL10_50.MSSQLSERVER\MSSQL\DATA\tst_abapihftest_log.ldf' , SIZE = 1280KB , MAXSIZE = 2048GB , FILEGROWTH = 10%)
+( NAME = N'tst_abapihftest_log', FILENAME = N'C:\Program Files\Microsoft SQL Server\MSSQL10_50.MSSQLSERVER\MSSQL\DATA\tst_abapihftest_log.ldf' , SIZE = 1792KB , MAXSIZE = 2048GB , FILEGROWTH = 10%)
  COLLATE Latin1_General_CI_AS
 END;
 ALTER DATABASE [tst_abapihftest] SET COMPATIBILITY_LEVEL = 100;
@@ -82,3 +82,17 @@ CREATE TABLE [dbo].[table2](
 ) ON [PRIMARY]
 END;
 ALTER AUTHORIZATION ON [dbo].[table2] TO  SCHEMA OWNER;
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[table3]') AND type in (N'U'))
+BEGIN
+CREATE TABLE [dbo].[table3](
+	[id] [int] IDENTITY(1,1) NOT NULL,
+	[dtvarchar] [varchar](10) COLLATE Latin1_General_CI_AS NOT NULL,
+ CONSTRAINT [PK_table3] PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+END;
+ALTER AUTHORIZATION ON [dbo].[table3] TO  SCHEMA OWNER;

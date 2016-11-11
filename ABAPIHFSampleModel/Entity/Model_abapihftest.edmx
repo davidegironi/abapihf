@@ -29,9 +29,17 @@
           <Property Name="id2" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
           <Property Name="value" Type="varchar" MaxLength="50" Nullable="false" />
         </EntityType>
+        <EntityType Name="table3">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="dtvarchar" Type="varchar" MaxLength="10" Nullable="false" />
+        </EntityType>
         <EntityContainer Name="abapihftestModelStoreContainer">
           <EntitySet Name="table1" EntityType="Self.table1" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="table2" EntityType="Self.table2" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="table3" EntityType="Self.table3" Schema="dbo" store:Type="Tables" />
         </EntityContainer>
       </Schema></edmx:StorageModels>
     <!-- CSDL content -->
@@ -40,6 +48,7 @@
         <EntityContainer Name="abapihftestEntities" annotation:LazyLoadingEnabled="true">
           <EntitySet Name="table1" EntityType="abapihftestModel.table1" />
           <EntitySet Name="table2" EntityType="abapihftestModel.table2" />
+          <EntitySet Name="table3" EntityType="abapihftestModel.table3" />
         </EntityContainer>
         <EntityType Name="table1">
           <Key>
@@ -64,6 +73,13 @@
           <Property Name="id1" Type="Int32" Nullable="false" />
           <Property Name="id2" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <Property Name="value" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
+        </EntityType>
+        <EntityType Name="table3">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="dtvarchar" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="false" />
         </EntityType>
       </Schema>
     </edmx:ConceptualModels>
@@ -93,6 +109,14 @@
                 <ScalarProperty Name="value" ColumnName="value" />
                 <ScalarProperty Name="id2" ColumnName="id2" />
                 <ScalarProperty Name="id1" ColumnName="id1" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="table3">
+            <EntityTypeMapping TypeName="abapihftestModel.table3">
+              <MappingFragment StoreEntitySet="table3">
+                <ScalarProperty Name="dtvarchar" ColumnName="dtvarchar" />
+                <ScalarProperty Name="id" ColumnName="id" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

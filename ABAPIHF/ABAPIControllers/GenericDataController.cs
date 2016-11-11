@@ -27,7 +27,7 @@ namespace AB.API.HF
         /// <summary>
         /// Reference repository
         /// </summary>
-        private IGenericDataRepository<T, M> _dataRepository = null;
+        internal IGenericDataRepository<T, M> _dataRepository = null;
 
         /// <summary>
         /// Reference dataModel
@@ -130,7 +130,7 @@ namespace AB.API.HF
                 return APIResponder.WriteBadRequest(request, errors);
             }
 
-            //write reposnse
+            //write response
             return APIResponder.WriteOK(request, new GenericDataControllerRequestResponse<T>.PostListResponse()
             {
                 items = ret.ToArray()
@@ -177,7 +177,7 @@ namespace AB.API.HF
             if (found == null)
                 return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.CanNotLoadEntity });
 
-            //write reposnse
+            //write response
             return APIResponder.WriteOK(request, new GenericDataControllerRequestResponse<T>.PostFindResponse()
             {
                 item = found
@@ -401,7 +401,7 @@ namespace AB.API.HF
             //try to add an item
             string exceptionStackTrace = null;
             string[] errorst = new string[] { };
-            if (_dataRepository.Add(ref errorst, ref exceptionStackTrace, addrequest.item))
+            if (Add(ref errorst, ref exceptionStackTrace, addrequest.item))
             {
                 object[] selectedKeys = new object[] { };
                 try
@@ -514,7 +514,7 @@ namespace AB.API.HF
             //try to udpate an item
             string exceptionStackTrace = null;
             string[] errorst = new string[] { };
-            if (_dataRepository.Update(ref errorst, ref exceptionStackTrace, found))
+            if (Update(ref errorst, ref exceptionStackTrace, found))
                 return APIResponder.WriteOK(request, new GenericDataControllerRequestResponse<T>.PostUpdateResponse()
                 {
                     updated = true
@@ -577,7 +577,7 @@ namespace AB.API.HF
             //try to remove an item
             string exceptionStackTrace = null;
             string[] errorst = new string[] { };
-            if (_dataRepository.Remove(ref errorst, ref exceptionStackTrace, found))
+            if (Remove(ref errorst, ref exceptionStackTrace, found))
                 return APIResponder.WriteOK(request, new GenericDataControllerRequestResponse<T>.PostRemoveResponse()
                 {
                     removed = true
@@ -595,5 +595,40 @@ namespace AB.API.HF
             }
         }
 
+        /// <summary>
+        /// Perform an add
+        /// </summary>
+        /// <param name="errors"></param>
+        /// <param name="exceptionTrace"></param>
+        /// <param name="items"></param>
+        /// <returns></returns>
+        public virtual bool Add(ref string[] errors, ref string exceptionTrace, params T[] items)
+        {
+            return _dataRepository.Add(ref errors, ref exceptionTrace, items);
+        }
+
+        /// <summary>
+        /// Perform an update
+        /// </summary>
+        /// <param name="errors"></param>
+        /// <param name="exceptionTrace"></param>
+        /// <param name="items"></param>
+        /// <returns></returns>
+        public virtual bool Update(ref string[] errors, ref string exceptionTrace, params T[] items)
+        {
+            return _dataRepository.Update(ref errors, ref exceptionTrace, items);
+        }
+
+        /// <summary>
+        /// Perform a remove
+        /// </summary>
+        /// <param name="errors"></param>
+        /// <param name="exceptionTrace"></param>
+        /// <param name="items"></param>
+        /// <returns></returns>
+        public virtual bool Remove(ref string[] errors, ref string exceptionTrace, params T[] items)
+        {
+            return _dataRepository.Remove(ref errors, ref exceptionTrace, items);
+        }
     }
 }

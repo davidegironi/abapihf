@@ -5,6 +5,7 @@
 // Please refer to LICENSE file for licensing information.
 #endregion
 
+using AB.Logger.Objects;
 using System;
 
 namespace AB.API.HF
@@ -34,6 +35,14 @@ namespace AB.API.HF
         /// Post Find request
         /// </summary>
         public class PostFindRequest
+        {
+            public object[] keys { get; set; }
+        }
+
+        /// <summary>
+        /// Post GetLogs request
+        /// </summary>
+        public class PostGetLogsRequest
         {
             public object[] keys { get; set; }
         }
@@ -103,6 +112,14 @@ namespace AB.API.HF
         public class PostFindResponse
         {
             public T item { get; set; }
+        }
+
+        /// <summary>
+        /// Post GetLogs response
+        /// </summary>
+        public class PostGetLogsResponse
+        {
+            public LoggerSQL[] loggersql { get; set; }
         }
 
         /// <summary>
