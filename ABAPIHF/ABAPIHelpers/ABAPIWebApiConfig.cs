@@ -35,9 +35,6 @@ namespace AB.API.HF
             //register not found responders
             config.Services.Replace(typeof(IHttpControllerSelector), new ABAPIHttpNotFoundAwareDefaultHttpControllerSelector(config));
             config.Services.Replace(typeof(IHttpActionSelector), new ABAPIHttpNotFoundAwareControllerActionSelector());
-
-            //reload the app config on DEBUG
-            ABAPIAppConfig.ChangeWebConfigOnDebug();
         }
 
         /// <summary>

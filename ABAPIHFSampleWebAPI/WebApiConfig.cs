@@ -13,6 +13,11 @@ namespace AB.APIHFSample.WebAPI
     {
         public static void Register(HttpConfiguration config)
         {
+#if DEBUG
+            //reload the app config on DEBUG
+            ABAPIAppConfig.Change("bin\\Web.config");
+#endif
+
             //Register services
             ABAPIWebApiConfig.RegisterServices(config, Convert.ToBoolean(ConfigurationManager.AppSettings["isWebLoggerAccessEnabled"].ToString()), Convert.ToBoolean(ConfigurationManager.AppSettings["isWebLoggerExceptionsEnabled"].ToString()));
 

@@ -121,8 +121,8 @@ namespace AB.APIHFSample.WebAPI.Test
         /// <summary>
         /// Set the default injector
         /// </summary>
-        /// <param name="loadSBUserLoginSample"></param>
-        public void SetDefaultInjector(bool loadSBUserLoginSample)
+        /// <param name="loadUserLoginSample"></param>
+        public void SetDefaultInjector(bool loadUserLoginSample)
         {
             //Injected Objects
             IDictionary<string, object> injObjects = new Dictionary<string, object>()
@@ -133,7 +133,7 @@ namespace AB.APIHFSample.WebAPI.Test
 
             string userLoginPath = ConfigurationManager.AppSettings["userLoginPath"].ToString();
             object[] userLoginArgs = ConfigurationManager.AppSettings.AllKeys.Where(key => key.StartsWith("userLoginArgs")).Select(key => ConfigurationManager.AppSettings[key]).ToArray();
-            if (loadSBUserLoginSample)
+            if (loadUserLoginSample)
             {
                 userLoginPath = "../../../ABAPIHFSampleWebAPI.ABUserLogin/bin/Debug/ABAPIHFSampleWebAPI.ABUserLogin.dll";
                 userLoginArgs = new object[] { };

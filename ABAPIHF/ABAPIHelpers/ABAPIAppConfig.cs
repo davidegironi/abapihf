@@ -20,16 +20,6 @@ namespace AB.API.HF
         }
 
         /// <summary>
-        /// Change the WebConfig on DEBUG to bin\Web.config
-        /// </summary>
-        public static void ChangeWebConfigOnDebug()
-        {
-#if DEBUG
-            ABAPIAppConfig.Change("bin\\Web.config");
-#endif
-        }
-
-        /// <summary>
         /// Dispose
         /// </summary>
         public abstract void Dispose();
