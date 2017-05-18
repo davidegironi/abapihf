@@ -50,6 +50,11 @@ namespace AB.API.HF
         public bool IsLogin { get { return _isLogin; } }
 
         /// <summary>
+        /// Check if Permissions are enabled
+        /// </summary>
+        protected bool isPermissionsEnabled = true;
+
+        /// <summary>
         /// Set permissions level
         /// </summary>
         protected PermissionsLevel permissionsLevel = PermissionsLevel.Action;
@@ -125,14 +130,14 @@ namespace AB.API.HF
         protected string authToken = null;
 
         /// <summary>
+        /// Current user info
+        /// </summary>
+        protected ABAPIHFUser userData = null;
+
+        /// <summary>
         /// Permissions all controllers
         /// </summary>
         private IDictionary<string, List<string>> _permissions = new Dictionary<string, List<string>>();
-
-        /// <summary>
-        /// Current user info
-        /// </summary>
-        private ABAPIHFUser _userData = null;
 
         /// <summary>
         /// Check if user is logged in
@@ -206,7 +211,7 @@ namespace AB.API.HF
             }
 
             //get current user
-            _userData = _apiAgent.Get(_apiAgent.GetUsernameByToken(authToken));
+            userData = _apiAgent.Get(_apiAgent.GetUsernameByToken(authToken));
 
             //get is login status
             _isLogin = _apiAgent.IsLogin(authToken);
@@ -214,12 +219,12 @@ namespace AB.API.HF
             //load permissions
             if (injector.IsPermissionsEnabled)
             {
-                if (_isLogin && _userData != null && permissionsLevel == PermissionsLevel.Action)
+                if (_isLogin && userData != null && permissionsLevel == PermissionsLevel.Action)
                 {
-                    _permissionsClient = new ABPermissionsClient(injector.PermissionsConnectionString, _userData.userinfo.UserId, injector.Application.GetName().Name);
+                    _permissionsClient = new ABPermissionsClient(injector.PermissionsConnectionString, userData.userinfo.UserId, injector.Application.GetName().Name);
 
                     //load permissions from user data
-                    foreach (ABAPIHFUser.Permission.Module module in _userData.permissions.modules)
+                    foreach (ABAPIHFUser.Permission.Module module in userData.permissions.modules)
                     {
                         List<string> permissions = new List<string>();
                         foreach (ABAPIHFUser.Permission.Module.Permission permission in module.permissions)
@@ -232,15 +237,19 @@ namespace AB.API.HF
             {
                 permissionsLevel = PermissionsLevel.Disabled;
             }
+            if (permissionsLevel == PermissionsLevel.Disabled)
+                isPermissionsEnabled = false;
+            else
+                isPermissionsEnabled = true;
 
             //initialize settings
             if (injector.IsSettingsEnabled)
             {
                 if (isSettingsEnabled)
                 {
-                    if (_userData != null)
+                    if (userData != null)
                     {
-                        _settingsClient = new ABSettingsClient(injector.SettingsConnectionString, _userData.userinfo.UserId, _userData.userinfo.LogUsername, injector.Application.GetName().Name);
+                        _settingsClient = new ABSettingsClient(injector.SettingsConnectionString, userData.userinfo.UserId, userData.userinfo.LogUsername, injector.Application.GetName().Name);
                     }
                     else
                     {
@@ -271,7 +280,7 @@ namespace AB.API.HF
             {
                 if (isLoggerEventsEnabled)
                 {
-                    LoggerEvents = new ABLoggerEvents(injector.LoggerEventsConnectionString, (_userData != null ? _userData.userinfo.LogUsername : ABAPIAgent.GuestUsername), injector.Application.GetName().Name, this.GetType().Name);
+                    LoggerEvents = new ABLoggerEvents(injector.LoggerEventsConnectionString, (userData != null ? userData.userinfo.LogUsername : ABAPIAgent.GuestUsername), injector.Application.GetName().Name, this.GetType().Name);
                 }
             }
             else
@@ -282,7 +291,7 @@ namespace AB.API.HF
             {
                 if (isLoggerSQLEnabled)
                 {
-                    LoggerSQL = new ABLoggerSQL(injector.LoggerSQLConnectionString, (_userData != null ? _userData.userinfo.LogUsername : ABAPIAgent.GuestUsername), injector.Application.GetName().Name, this.GetType().Name);
+                    LoggerSQL = new ABLoggerSQL(injector.LoggerSQLConnectionString, (userData != null ? userData.userinfo.LogUsername : ABAPIAgent.GuestUsername), injector.Application.GetName().Name, this.GetType().Name);
                 }
             }
             else
