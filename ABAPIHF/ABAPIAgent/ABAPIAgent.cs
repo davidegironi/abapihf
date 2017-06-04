@@ -177,6 +177,13 @@ namespace AB.API.HF
 
             if (_userLogin != null)
             {
+                //try logout
+                try
+                {
+                    _userLogin.Logout();
+                }
+                catch { }
+
                 //try login
                 string[] errorst = new string[] { };
                 if (_userLogin.Login(request, ref errorst))

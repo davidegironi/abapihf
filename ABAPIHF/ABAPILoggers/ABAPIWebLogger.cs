@@ -86,7 +86,7 @@ namespace AB.API.HF
             string logMessage = null;
             try
             {
-                String.Format("{0} - {1} {2}", HttpContext.Current.Request.ServerVariables["REMOTE_ADDR"].ToString(), HttpContext.Current.Request.HttpMethod, HttpContext.Current.Request.Url);
+                logMessage = String.Format("{0} - {1} {2}", HttpContext.Current.Request.ServerVariables["REMOTE_ADDR"].ToString(), HttpContext.Current.Request.HttpMethod, HttpContext.Current.Request.Url);
             }
             catch { }
 
