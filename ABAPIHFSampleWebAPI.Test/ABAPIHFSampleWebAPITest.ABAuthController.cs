@@ -11,6 +11,12 @@ namespace AB.APIHFSample.WebAPI.Test
     public partial class ABAPIHFSampleWebAPITest
     {
         [Test]
+        public void ABAuthLoginLogoutController_LoginLogout()
+        {
+            //see ABAuthController_LoginLogout
+        }
+
+        [Test]
         public void ABAuthController_LoginLogout()
         {
             SetDefaultInjector(true);

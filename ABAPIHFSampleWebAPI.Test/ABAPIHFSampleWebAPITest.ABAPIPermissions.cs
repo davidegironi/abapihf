@@ -11,7 +11,7 @@ namespace AB.APIHFSample.WebAPI.Test
     public partial class ABAPIHFSampleWebAPITest
     {
         [Test]
-        public void ABAPIPermissions_Test()
+        public void ABAPIPermissions_Post()
         {
             SetDefaultInjector();
             Logout();
@@ -33,7 +33,7 @@ namespace AB.APIHFSample.WebAPI.Test
 
             controller = new ABPermissionsController(_injector);
 
-            response = controller.Get(ABAPIHttpHelper.BuildHttpRequestMessage(), new ABAPIPermissionsController.GetRequest()
+            response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(), new ABAPIPermissionsController.PostRequest()
             {
                 application = _application,
                 module = _applicationModule2,
@@ -42,27 +42,27 @@ namespace AB.APIHFSample.WebAPI.Test
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
 
-            response = controller.Get(ABAPIHttpHelper.BuildHttpRequestMessage(), new ABAPIPermissionsController.GetRequest()
+            response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(), new ABAPIPermissionsController.PostRequest()
             {
                 module = _applicationModule2,
                 permission = _applicationModule2Permission1
             });
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
 
-            response = controller.Get(ABAPIHttpHelper.BuildHttpRequestMessage(), new ABAPIPermissionsController.GetRequest()
+            response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(), new ABAPIPermissionsController.PostRequest()
             {
                 module = _applicationModule2
             });
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
 
-            response = controller.Get(ABAPIHttpHelper.BuildHttpRequestMessage(), new ABAPIPermissionsController.GetRequest()
+            response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(), new ABAPIPermissionsController.PostRequest()
             {
                 application = _application,
                 permission = _applicationModule2Permission1
             });
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
 
-            response = controller.Get(ABAPIHttpHelper.BuildHttpRequestMessage(), new ABAPIPermissionsController.GetRequest()
+            response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(), new ABAPIPermissionsController.PostRequest()
             {
                 application = _application,
                 module = _applicationModule2,
@@ -70,7 +70,7 @@ namespace AB.APIHFSample.WebAPI.Test
             });
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
 
-            response = controller.Get(ABAPIHttpHelper.BuildHttpRequestMessage(), new ABAPIPermissionsController.GetRequest()
+            response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(), new ABAPIPermissionsController.PostRequest()
             {
                 application = _application,
                 module = "invalid module",
@@ -78,7 +78,7 @@ namespace AB.APIHFSample.WebAPI.Test
             });
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
 
-            response = controller.Get(ABAPIHttpHelper.BuildHttpRequestMessage(), new ABAPIPermissionsController.GetRequest()
+            response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(), new ABAPIPermissionsController.PostRequest()
             {
                 application = _applicationtest,
                 module = _applicationtestModule1,
@@ -96,7 +96,7 @@ namespace AB.APIHFSample.WebAPI.Test
 
             controller = new ABPermissionsController(_injector);
 
-            response = controller.Get(ABAPIHttpHelper.BuildHttpRequestMessage(), new ABAPIPermissionsController.GetRequest()
+            response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(), new ABAPIPermissionsController.PostRequest()
             {
                 application = _applicationtest,
                 module = _applicationtestModule1,

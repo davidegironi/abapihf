@@ -20,9 +20,9 @@ namespace AB.API.HF.Controllers
         public enum CustomPermissions { ViewAllApplication }
 
         /// <summary>
-        /// Get request
+        /// Post request
         /// </summary>
-        public class GetRequest
+        public class PostRequest
         {
             public string application { get; set; }
             public string module { get; set; }
@@ -30,25 +30,25 @@ namespace AB.API.HF.Controllers
         }
 
         /// <summary>
-        /// Get response
-        /// </summary>
-        public class GetResponse
-        {
-            public string value { get; set; }
-        }
-
-        /// <summary>
-        /// Post request
-        /// </summary>
-        public class PostRequest : GetRequest
-        {
-            public string value { get; set; }
-        }
-
-        /// <summary>
         /// Post response
         /// </summary>
         public class PostResponse
+        {
+            public string value { get; set; }
+        }
+
+        /// <summary>
+        /// Put request
+        /// </summary>
+        public class PutRequest : PostRequest
+        {
+            public string value { get; set; }
+        }
+
+        /// <summary>
+        /// Put response
+        /// </summary>
+        public class PutResponse
         {
             public bool upserted { get; set; }
         }
@@ -75,8 +75,8 @@ namespace AB.API.HF.Controllers
         /// <param name="request"></param>
         /// <param name="body"></param>
         /// <returns></returns>
-        [HttpGet]
-        public HttpResponseMessage Get(HttpRequestMessage request, [FromBody]GetRequest body)
+        [HttpPost]
+        public HttpResponseMessage Post(HttpRequestMessage request, [FromBody]PostRequest body)
         {
             //check null application
             if (String.IsNullOrEmpty(body.application))
@@ -105,7 +105,7 @@ namespace AB.API.HF.Controllers
             string setting = body.setting;
             string value = GetSetting(body.application, body.module, body.setting);
             if (value != null)
-                return APIResponder.WriteOK(request, new GetResponse() { value = value });
+                return APIResponder.WriteOK(request, new PostResponse() { value = value });
             else
                 return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.InvalidSetting });
         }
@@ -116,8 +116,8 @@ namespace AB.API.HF.Controllers
         /// <param name="request"></param>
         /// <param name="body"></param>
         /// <returns></returns>
-        [HttpPost]
-        public HttpResponseMessage Post(HttpRequestMessage request, [FromBody]PostRequest body)
+        [HttpPut]
+        public HttpResponseMessage Put(HttpRequestMessage request, [FromBody]PutRequest body)
         {
             //check login
             if (!APIAgent.IsLogin(authToken))
@@ -148,7 +148,7 @@ namespace AB.API.HF.Controllers
 
             //set setting
             if (SetSetting(body.application, body.module, body.setting, body.value))
-                return APIResponder.WriteOK(request, new PostResponse()
+                return APIResponder.WriteOK(request, new PutResponse()
                 {
                     upserted = true
                 });

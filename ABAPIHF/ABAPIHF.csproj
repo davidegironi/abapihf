@@ -183,6 +183,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="ABAPIAgent\ABAPIAgentMessages.cs" />
+    <Compile Include="ABAPIControllers\ABAPIAuthLoginLogoutController.cs" />
     <Compile Include="ABAPIControllers\ABAPIAuthSignOutController.cs" />
     <Compile Include="ABAPIControllers\ABAPIAuthChangeController.cs" />
     <Compile Include="ABAPIControllers\ABAPIAuthSignUpController.cs" />

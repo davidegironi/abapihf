@@ -20,9 +20,9 @@ namespace AB.API.HF.Controllers
         public enum CustomPermissions { ViewAllApplication }
 
         /// <summary>
-        /// Get request
+        /// Post request
         /// </summary>
-        public class GetRequest
+        public class PostRequest
         {
             public string application { get; set; }
             public string module { get; set; }
@@ -30,9 +30,9 @@ namespace AB.API.HF.Controllers
         }
 
         /// <summary>
-        /// Get response
+        /// Post response
         /// </summary>
-        public class GetResponse
+        public class PostResponse
         {
             public bool value { get; set; }
         }
@@ -59,8 +59,8 @@ namespace AB.API.HF.Controllers
         /// <param name="request"></param>
         /// <param name="body"></param>
         /// <returns></returns>
-        [HttpGet]
-        public HttpResponseMessage Get(HttpRequestMessage request, [FromBody]GetRequest body)
+        [HttpPost]
+        public HttpResponseMessage Post(HttpRequestMessage request, [FromBody]PostRequest body)
         {
             //check login
             if (!APIAgent.IsLogin(authToken))
@@ -92,7 +92,7 @@ namespace AB.API.HF.Controllers
             //check for permission
             string permission = body.permission;
             if (CheckPermission(body.application, body.module, body.permission))
-                return APIResponder.WriteOK(request, new GetResponse() { value = true });
+                return APIResponder.WriteOK(request, new PostResponse() { value = true });
             else
                 return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.InvalidPermission });
         }

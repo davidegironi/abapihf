@@ -33,13 +33,13 @@ namespace AB.API.HF
         {
             List<ABPermissionsClient.PermissionsSchema.Permission> ret = new List<ABPermissionsClient.PermissionsSchema.Permission>();
 
-            Assembly a = Assembly.GetCallingAssembly();
-            if (a != null)
+            Assembly assembly = Assembly.GetCallingAssembly();
+            if (assembly != null)
             {
-                string applicationName = a.GetName().Name;
-                foreach (Type t in a.GetTypes().Where(t => typeof(GenericController).IsAssignableFrom(t)))
+                string applicationName = assembly.GetName().Name;
+                foreach (Type t in assembly.GetTypes().Where(t => typeof(GenericController).IsAssignableFrom(t)))
                 {
-                    IABAPIControllerInjector injector = new ABAPIControllerInjector(a, false, false, false, true, false, false, false, false, null, null, 0, null, null, null, null, null, null, null, null, null);
+                    IABAPIControllerInjector injector = new ABAPIControllerInjector(assembly, false, false, false, true, false, false, false, false, null, null, 0, null, null, null, null, null, null, null, null, null);
                     object instance = Activator.CreateInstance(t, injector);
                     if (instance != null)
                     {
