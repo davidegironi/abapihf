@@ -349,6 +349,71 @@ namespace AB.API.HF
         }
 
         /// <summary>
+        /// Get all permissions for current user
+        /// </summary>
+        /// <param name="applicationName"></param>
+        /// <returns></returns>
+        [NonAction]
+        public IList<ABPermissionsClient.PermissionsSchema.Permission> GetPermissions(string applicationName)
+        {
+            IList<ABPermissionsClient.PermissionsSchema.Permission> ret = new List<ABPermissionsClient.PermissionsSchema.Permission>();
+
+            if (!IsLogin)
+                return ret;
+
+            if (!isPermissionsEnabled)
+                return ret;
+
+            //get applications to retrive
+            string[] applications = new string[] { };
+            if (String.IsNullOrEmpty(applicationName))
+            {
+                foreach (int applicationId in PermissionsClient.GetApplicationsId())
+                {
+                    string application = PermissionsClient.GetApplicationName(applicationId);
+                    if (!String.IsNullOrEmpty(application))
+                    {
+                        applications = applications.Concat(new string[] { application }).ToArray();
+                    }
+                }
+            }
+            else
+            {
+                applications = applications.Concat(new string[] { applicationName }).ToArray();
+            }
+
+
+            //get permissions
+            foreach (string application in applications)
+            {
+                Nullable<int> applicationId = PermissionsClient.GetApplicationId(application);
+                if (applicationId != null)
+                {
+                    foreach (int moduleId in PermissionsClient.GetModulesId((int)applicationId))
+                    {
+                        string module = PermissionsClient.GetModuleName(moduleId);
+                        if (!String.IsNullOrEmpty(module))
+                        {
+                            foreach (int permissionsId in PermissionsClient.GetPermissionsId((int)moduleId))
+                            {
+                                string permission = PermissionsClient.GetPermissionName(permissionsId);
+                                if (!String.IsNullOrEmpty(permission))
+                                {
+                                    if (PermissionsClient.CheckPermission((int)permissionsId))
+                                    {
+                                        ret.Add(new ABPermissionsClient.PermissionsSchema.Permission(application, module, permission));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            return ret;
+        }
+
+        /// <summary>
         /// Check a permission for the current user
         /// </summary>
         /// <param name="application"></param>
@@ -361,7 +426,7 @@ namespace AB.API.HF
             if (!IsLogin)
                 return false;
 
-            if (permissionsLevel == PermissionsLevel.Disabled)
+            if (!isPermissionsEnabled)
                 return true;
 
             if (String.IsNullOrEmpty(application))
@@ -414,6 +479,65 @@ namespace AB.API.HF
         public bool CheckPermission(string permission)
         {
             return CheckPermission(controllerName, permission);
+        }
+
+        /// <summary>
+        /// Get all settings for current user
+        /// </summary>
+        /// <param name="applicationName"></param>
+        /// <returns></returns>
+        [NonAction]
+        public IList<ABSettingsClient.SettingsSchema.Setting> GetSettings(string applicationName)
+        {
+            IList<ABSettingsClient.SettingsSchema.Setting> ret = new List<ABSettingsClient.SettingsSchema.Setting>();
+
+            if (!isSettingsEnabled)
+                return ret;
+
+            //get applications to retrive
+            string[] applications = new string[] { };
+            if (String.IsNullOrEmpty(applicationName))
+            {
+                foreach (int applicationId in SettingsClient.GetApplicationsId())
+                {
+                    string application = SettingsClient.GetApplicationName(applicationId);
+                    if (!String.IsNullOrEmpty(application))
+                    {
+                        applications = applications.Concat(new string[] { application }).ToArray();
+                    }
+                }
+            }
+            else
+            {
+                applications = applications.Concat(new string[] { applicationName }).ToArray();
+            }
+
+            //get settings
+            foreach (string application in applications)
+            {
+                Nullable<int> applicationId = SettingsClient.GetApplicationId(application);
+                if (applicationId != null)
+                {
+                    foreach (int moduleId in SettingsClient.GetModulesId((int)applicationId))
+                    {
+                        string module = SettingsClient.GetModuleName(moduleId);
+                        if (!String.IsNullOrEmpty(module))
+                        {
+                            foreach (KeyValuePair<string, string> entry in SettingsClient.GetUserSettings((int)moduleId))
+                            {
+                                string setting = entry.Key;
+                                string value = entry.Value;
+                                if (!String.IsNullOrEmpty(setting))
+                                {
+                                    ret.Add(new ABSettingsClient.SettingsSchema.Setting(application, module, setting, null, value));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            return ret;
         }
 
         /// <summary>

@@ -2,6 +2,7 @@
 using AB.API.HF.Controllers;
 using AB.APIHFSample.WebAPI.Controllers;
 using NUnit.Framework;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Web.Script.Serialization;
@@ -12,7 +13,7 @@ namespace AB.APIHFSample.WebAPI.Test
     public partial class ABAPIHFSampleWebAPITest
     {
         [Test]
-        public void ABAPISettings_Post()
+        public void ABAPISettings_PostSingle()
         {
             SetDefaultInjector();
             Logout();
@@ -89,6 +90,60 @@ namespace AB.APIHFSample.WebAPI.Test
             });
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That((new JavaScriptSerializer().Deserialize<ABAPISettingsController.PostResponse>(response.Content.ReadAsStringAsync().Result)).value, Is.EqualTo("test2"));
+
+            SettingsRemove(_application);
+            SettingsRemove(_applicationtest);
+            UsersGroupsRemove();
+        }
+
+        [Test]
+        public void ABAPISettings_PostAll()
+        {
+            SetDefaultInjector();
+            Logout();
+
+            if (!_injector.IsSettingsEnabled)
+                return;
+
+            HttpResponseMessage response = null;
+            ABSettingsController controller = null;
+
+            //not logged in
+            SettingsRemove(_application);
+            SettingsRemove(_applicationtest);
+            UsersGroupsRemove();
+            UsersGroupsAdd();
+            SettingsAdd();
+
+            controller = new ABSettingsController(_injector);
+
+            response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(), new ABAPISettingsController.PostRequest()
+            {
+                application = _application
+            });
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That((new JavaScriptSerializer().Deserialize<ABAPISettingsController.PostAllResponse>(response.Content.ReadAsStringAsync().Result)).applications.Count(), Is.EqualTo(1));
+            Assert.That((new JavaScriptSerializer().Deserialize<ABAPISettingsController.PostAllResponse>(response.Content.ReadAsStringAsync().Result)).applications.FirstOrDefault(r => r.name == _application).modules.Count(), Is.EqualTo(1));
+            Assert.That((new JavaScriptSerializer().Deserialize<ABAPISettingsController.PostAllResponse>(response.Content.ReadAsStringAsync().Result)).applications.FirstOrDefault(r => r.name == _application).modules.FirstOrDefault(r => r.name == _applicationModule1).settings.Count(), Is.EqualTo(1));
+            Assert.That((new JavaScriptSerializer().Deserialize<ABAPISettingsController.PostAllResponse>(response.Content.ReadAsStringAsync().Result)).applications.FirstOrDefault(r => r.name == _application).modules.FirstOrDefault(r => r.name == "invalid module"), Is.EqualTo(null));
+            Assert.That((new JavaScriptSerializer().Deserialize<ABAPISettingsController.PostAllResponse>(response.Content.ReadAsStringAsync().Result)).applications.FirstOrDefault(r => r.name == _application).modules.FirstOrDefault(r => r.name == _applicationModule1).settings.FirstOrDefault(r => r.name == _applicationModule1Setting1).value, Is.EqualTo("test"));
+            Assert.That((new JavaScriptSerializer().Deserialize<ABAPISettingsController.PostAllResponse>(response.Content.ReadAsStringAsync().Result)).applications.FirstOrDefault(r => r.name == _application).modules.FirstOrDefault(r => r.name == _applicationModule1).settings.FirstOrDefault(r => r.name == "invalid settings"), Is.EqualTo(null));
+
+            //do login
+            Login();
+
+            controller = new ABSettingsController(_injector);
+
+            response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(), new ABAPISettingsController.PostRequest()
+            {
+                application = null
+            });
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That((new JavaScriptSerializer().Deserialize<ABAPISettingsController.PostAllResponse>(response.Content.ReadAsStringAsync().Result)).applications.Count(), Is.EqualTo(1));
+            Assert.That((new JavaScriptSerializer().Deserialize<ABAPISettingsController.PostAllResponse>(response.Content.ReadAsStringAsync().Result)).applications.FirstOrDefault(r => r.name == _application).modules.Count(), Is.EqualTo(1));
+            Assert.That((new JavaScriptSerializer().Deserialize<ABAPISettingsController.PostAllResponse>(response.Content.ReadAsStringAsync().Result)).applications.FirstOrDefault(r => r.name == _application).modules.FirstOrDefault(r => r.name == _applicationModule1).settings.Count(), Is.EqualTo(1));
+            Assert.That((new JavaScriptSerializer().Deserialize<ABAPISettingsController.PostAllResponse>(response.Content.ReadAsStringAsync().Result)).applications.FirstOrDefault(r => r.name == _application).modules.FirstOrDefault(r => r.name == _applicationModule1).settings.FirstOrDefault(r => r.name == _applicationModule1Setting1).value, Is.EqualTo("test2"));
+
 
             SettingsRemove(_application);
             SettingsRemove(_applicationtest);

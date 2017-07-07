@@ -6,7 +6,9 @@
 #endregion
 
 using AB.Permissions;
+using AB.Settings;
 using System;
+using System.Linq;
 using System.Net.Http;
 using System.Web.Http;
 
@@ -35,6 +37,47 @@ namespace AB.API.HF.Controllers
         public class PostResponse
         {
             public string value { get; set; }
+        }
+
+        /// <summary>
+        /// Post all response
+        /// </summary>
+        public class PostAllResponse
+        {
+            public class Application
+            {
+                public class Module
+                {
+                    public class Setting
+                    {
+                        public string name { get; set; }
+                        public string value { get; set; }
+                    }
+
+                    public string name { get; set; }
+                    public Setting[] settings { get; set; }
+
+                    public Module()
+                    {
+                        settings = new Setting[] { };
+                    }
+                }
+
+                public string name { get; set; }
+                public Module[] modules { get; set; }
+
+                public Application()
+                {
+                    modules = new Module[] { };
+                }
+            }
+
+            public Application[] applications { get; set; }
+
+            public PostAllResponse()
+            {
+                applications = new Application[] { };
+            }
         }
 
         /// <summary>
@@ -82,32 +125,72 @@ namespace AB.API.HF.Controllers
             if (String.IsNullOrEmpty(body.application))
                 body.application = APIAgent.ApplicationName;
 
-            //check settings is enabled
-            if (!isSettingsEnabled)
-                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.SettingsIsDisabled });
-
-            //check different application
-            if (body.application != APIAgent.ApplicationName)
+            if (String.IsNullOrEmpty(body.setting) && String.IsNullOrEmpty(body.module))
             {
-                if (!CheckPermission(CustomPermissions.ViewAllApplication.ToString()))
+                //get all settings
+
+                //check all applications
+                if (String.IsNullOrEmpty(body.application) && !CheckPermission(CustomPermissions.ViewAllApplication.ToString()))
                     return APIResponder.WriteForbidden(request, new string[] { ABAPIAgentMessages.PermissionDenied });
+                //check different application
+                else if (body.application != APIAgent.ApplicationName && !CheckPermission(CustomPermissions.ViewAllApplication.ToString()))
+                    return APIResponder.WriteForbidden(request, new string[] { ABAPIAgentMessages.PermissionDenied });
+
+                //get settings
+                PostAllResponse response = new PostAllResponse();
+
+                foreach (ABSettingsClient.SettingsSchema.Setting settings in GetSettings(body.application).ToList())
+                {
+                    PostAllResponse.Application application = response.applications.FirstOrDefault(r => r.name == settings.ApplicationName);
+                    if (application == null)
+                    {
+                        response.applications = response.applications.Concat(new PostAllResponse.Application[] { new PostAllResponse.Application() { name = settings.ApplicationName } }).ToArray();
+                        application = response.applications.FirstOrDefault(r => r.name == settings.ApplicationName);
+                    }
+                    PostAllResponse.Application.Module module = application.modules.FirstOrDefault(r => r.name == settings.ModuleName);
+                    if (module == null)
+                    {
+                        application.modules = application.modules.Concat(new PostAllResponse.Application.Module[] { new PostAllResponse.Application.Module() { name = settings.ModuleName } }).ToArray();
+                        module = application.modules.FirstOrDefault(r => r.name == settings.ModuleName);
+                    }
+                    PostAllResponse.Application.Module.Setting setting = module.settings.FirstOrDefault(r => r.name == settings.SettingName);
+                    if (setting == null)
+                        module.settings = module.settings.Concat(new PostAllResponse.Application.Module.Setting[] { new PostAllResponse.Application.Module.Setting() { name = settings.SettingName, value = settings.SettingDefaultvalue } }).ToArray();
+                }
+
+                return APIResponder.WriteOK(request, response);
             }
-
-            //check null setting
-            if (String.IsNullOrEmpty(body.setting))
-                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.ParameterMissing });
-
-            //check null module
-            if (String.IsNullOrEmpty(body.module))
-                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.ParameterMissing });
-
-            //check for setting
-            string setting = body.setting;
-            string value = GetSetting(body.application, body.module, body.setting);
-            if (value != null)
-                return APIResponder.WriteOK(request, new PostResponse() { value = value });
             else
-                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.InvalidSetting });
+            {
+                //get single setting
+
+                //check settings is enabled
+                if (!isSettingsEnabled)
+                    return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.SettingsIsDisabled });
+
+                //check different application
+                if (body.application != APIAgent.ApplicationName)
+                {
+                    if (!CheckPermission(CustomPermissions.ViewAllApplication.ToString()))
+                        return APIResponder.WriteForbidden(request, new string[] { ABAPIAgentMessages.PermissionDenied });
+                }
+
+                //check null setting
+                if (String.IsNullOrEmpty(body.setting))
+                    return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.ParameterMissing });
+
+                //check null module
+                if (String.IsNullOrEmpty(body.module))
+                    return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.ParameterMissing });
+
+                //check for setting
+                string setting = body.setting;
+                string value = GetSetting(body.application, body.module, body.setting);
+                if (value != null)
+                    return APIResponder.WriteOK(request, new PostResponse() { value = value });
+                else
+                    return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.InvalidSetting });
+            }
         }
 
         /// <summary>

@@ -55,10 +55,6 @@ namespace AB.APIHFSample.WebAPI.Test
                 recordid = "1"
             });
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            var xxx = response.Content.ReadAsStringAsync().Result;
-            string x = xxx.ToString();
-
-            var listresponse = new JavaScriptSerializer().Deserialize<ABConcurrencyHelperController.PutResponse>(x);
             Assert.That((new JavaScriptSerializer().Deserialize<ABConcurrencyHelperController.PutResponse>(response.Content.ReadAsStringAsync().Result)).locked, Is.EqualTo(true));
 
             response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(), new ABConcurrencyHelperController.PostRequest()
