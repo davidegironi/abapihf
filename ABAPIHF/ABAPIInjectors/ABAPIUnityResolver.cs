@@ -5,10 +5,11 @@
 // Please refer to LICENSE file for licensing information.
 #endregion
 
-using Microsoft.Practices.Unity;
 using System;
 using System.Collections.Generic;
 using System.Web.Http.Dependencies;
+using Unity;
+using Unity.Exceptions;
 
 namespace AB.API.HF
 {

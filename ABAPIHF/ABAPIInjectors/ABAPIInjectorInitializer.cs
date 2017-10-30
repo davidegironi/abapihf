@@ -5,7 +5,9 @@
 // Please refer to LICENSE file for licensing information.
 #endregion
 
-using Microsoft.Practices.Unity;
+using Unity;
+using Unity.Injection;
+using Unity.Lifetime;
 
 namespace AB.API.HF
 {
