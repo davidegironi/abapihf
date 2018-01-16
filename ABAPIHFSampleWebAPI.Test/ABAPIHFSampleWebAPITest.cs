@@ -8,6 +8,7 @@ using NUnit.Framework;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 
@@ -41,6 +42,8 @@ namespace AB.APIHFSample.WebAPI.Test
 
         public ABAPIHFSampleWebAPITest()
         {
+            Directory.SetCurrentDirectory(TestContext.CurrentContext.TestDirectory);
+
             //initialize mini models
             _modelminiUGP = new ABModelMiniUGP(ConfigurationManager.AppSettings["permissionsConnectionString"]);
             _modelminiSettings = new ABModelMiniSettings(ConfigurationManager.AppSettings["settingsConnectionString"]);
