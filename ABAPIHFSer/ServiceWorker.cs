@@ -39,6 +39,7 @@ namespace AB.API.HF.Service
                 null,
                 null,
                 0,
+                null,
                 apiAgentConnectionString,
                 null,
                 null,

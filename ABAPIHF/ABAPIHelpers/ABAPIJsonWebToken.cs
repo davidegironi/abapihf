@@ -32,9 +32,9 @@ namespace AB.API.HF
         private readonly string _audience = null;
 
         /// <summary>
-        /// Token expiration
+        /// Token expiration days
         /// </summary>
-        private readonly DateTime _expires = DateTime.Now.AddDays(30);
+        private readonly Nullable<int> _expiresdays = null;
 
         /// <summary>
         /// Constructor
@@ -42,12 +42,12 @@ namespace AB.API.HF
         /// <param name="secret"></param>
         /// <param name="issuer"></param>
         /// <param name="audience"></param>
-        /// <param name="expires"></param>
-        public ABAPIJsonWebToken(string secret, string issuer, string audience, int expires)
+        /// <param name="expiresdays"></param>
+        public ABAPIJsonWebToken(string secret, string issuer, string audience, Nullable<int> expiresdays)
         {
             this._issuer = issuer;
             this._audience = audience;
-            this._expires = DateTime.Now.AddDays(expires);
+            this._expiresdays = expiresdays;
             this._secret = secret;
         }
 
@@ -64,9 +64,19 @@ namespace AB.API.HF
             SigningCredentials signingCredentials = new SigningCredentials(new SymmetricSecurityKey(Encoding.ASCII.GetBytes(_secret)), SecurityAlgorithms.HmacSha256);
 
             //set expires time
-            DateTime expiress = _expires;
+            Nullable<DateTime> expiress = (_expiresdays != null ? (Nullable<DateTime>)DateTime.UtcNow.AddDays((int)_expiresdays).AddSeconds(1) : null);
             if (expires != null)
                 expiress = (DateTime)expires;
+            if (expiress != null)
+            {
+                if ((DateTime)expiress < DateTime.UtcNow)
+                    expiress = DateTime.UtcNow.AddSeconds(1);
+            }
+            else
+            {
+                //expires can not be null
+                expiress = DateTime.UtcNow.AddYears(10);
+            }
 
             //set identity
             ClaimsIdentity identity = new ClaimsIdentity(
@@ -81,8 +91,8 @@ namespace AB.API.HF
                 Issuer = _issuer,
                 Audience = _audience,
                 SigningCredentials = signingCredentials,
-                Expires = _expires,
-                Subject = identity
+                Subject = identity,
+                Expires = expiress
             });
             ret = handler.WriteToken(securityToken);
 
@@ -118,10 +128,14 @@ namespace AB.API.HF
                 Claim claim = principal.Claims.FirstOrDefault();
                 if (claim != null)
                 {
-                    if (!String.IsNullOrEmpty(claim.Value))
+                    //check expiration
+                    if (securityToken.ValidTo > DateTime.UtcNow)
                     {
-                        username = claim.Value;
-                        ret = true;
+                        if (!String.IsNullOrEmpty(claim.Value))
+                        {
+                            username = claim.Value;
+                            ret = true;
+                        }
                     }
                 }
             }
@@ -142,7 +156,7 @@ namespace AB.API.HF
 
             string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
             char[] stringT = new char[length];
-            Random random = new Random((int)System.DateTime.Now.Ticks);
+            Random random = new Random((int)System.DateTime.UtcNow.Ticks);
             for (int i = 0; i < stringT.Length; i++)
             {
                 stringT[i] = chars[random.Next(chars.Length)];

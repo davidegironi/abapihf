@@ -23,7 +23,8 @@ namespace AB.API.HF
         bool IsLoggerSQLEnabled { get; }
         string TokenSecret { get; }
         string TokenAudience { get; }
-        int TokenExpires { get; }
+        string TokenExpiresdaysString { get; }
+        string UsercacheExpiresdaysString { get; }
         string APIAgentConnectionString { get; }
         string PermissionsConnectionString { get; }
         string SettingsConnectionString { get; }

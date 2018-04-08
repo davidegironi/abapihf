@@ -72,7 +72,12 @@ namespace AB.API.HF
         /// <summary>
         /// Token expires days, default value
         /// </summary>
-        private readonly int _tokenExpires = 60;
+        private readonly Nullable<int> _tokenExpiresdays = 60;
+
+        /// <summary>
+        /// User cache expires days, default value
+        /// </summary>
+        private readonly Nullable<int> _usercacheExpiresdays = null;
 
         /// <summary>
         /// Calling application name
@@ -114,7 +119,8 @@ namespace AB.API.HF
             Assembly application,
             string tokenSecret,
             string tokenAudience,
-            int tokenExpires,
+            Nullable<int> tokenExpiresdays,
+            Nullable<int> usercacheExpiresdays,
             string apiAgentConnectionString,
             string permissionsConnectionString,
             string settingsConnectionString,
@@ -123,7 +129,8 @@ namespace AB.API.HF
         {
             this._tokenSecret = tokenSecret;
             this._tokenAudience = tokenAudience;
-            this._tokenExpires = tokenExpires;
+            this._tokenExpiresdays = tokenExpiresdays;
+            this._usercacheExpiresdays = usercacheExpiresdays;
             this._permissionsConnectionString = permissionsConnectionString;
             this._settingsConnectionString = settingsConnectionString;
             this._userLoginPath = userLoginPath;
@@ -138,7 +145,7 @@ namespace AB.API.HF
             }
 
             //set apitoken hanlders
-            _apiToken = new ABAPIJsonWebToken(_tokenSecret, _tokenIssuer, _tokenAudience, (int)_tokenExpires);
+            _apiToken = new ABAPIJsonWebToken(_tokenSecret, _tokenIssuer, _tokenAudience, _tokenExpiresdays);
 
             //set userlogin
             try
@@ -223,16 +230,13 @@ namespace AB.API.HF
                         }
                     }
 
-                    //generate token 
-                    string token = _apiToken.GetToken(_userLogin.Username, null);
-
                     //add current cache
                     try
                     {
                         //build the cache document
                         ABAPIHFUser document = new ABAPIHFUser()
                         {
-                            expirationdate = DateTime.Now.AddDays((int)_tokenExpires),
+                            expirationdate = (_usercacheExpiresdays != null ? (Nullable<DateTime>)DateTime.UtcNow.AddDays((int)_usercacheExpiresdays) : null),
                             username = _userLogin.Username,
                             userinfo = new ABAPIHFUser.UserInfo()
                             {
@@ -245,7 +249,8 @@ namespace AB.API.HF
                         };
                         Set(document);
 
-                        ret = token;
+                        //generate token 
+                        ret = _apiToken.GetToken(_userLogin.Username, null);
                     }
                     catch { }
                 }
@@ -326,6 +331,39 @@ namespace AB.API.HF
                     }
                     catch { }
                 }
+            }
+
+            return ret;
+        }
+
+        /// <summary>
+        /// Refresh the login token
+        /// </summary>
+        /// <param name="token"></param>
+        /// <param name="defaultexpiresdays"></param>
+        /// <param name="expiresdays"></param>
+        /// <param name="errors"></param>
+        /// <returns></returns>
+        public string RefreshLoginToken(string token, bool defaultexpiresdays, Nullable<int> expiresdays, ref string[] errors)
+        {
+            string ret = null;
+
+            errors = new string[] { };
+
+            if (_userLogin != null)
+            {
+                string username = null;
+                bool isValidToken = _apiToken.ValidateToken(token, ref username);
+                if (isValidToken)
+                    ret = _apiToken.GetToken(_userLogin.Username, (defaultexpiresdays ? null : (expiresdays != null ? (Nullable<DateTime>)DateTime.UtcNow.AddDays((int)expiresdays).AddSeconds(1) : null)));
+                else
+                {
+                    errors = errors.Concat(new string[] { ABAPIAgentMessages.NotLoggedIn }).ToArray();
+                }
+            }
+            else
+            {
+                errors = errors.Concat(new string[] { ABAPIAgentMessages.AuthInstanceError }).ToArray();
             }
 
             return ret;

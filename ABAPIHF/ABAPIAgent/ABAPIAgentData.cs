@@ -16,7 +16,7 @@ namespace AB.API.HF
         public ObjectId _id { get; set; }
         public string _idstring { get; set; }
 
-        public DateTime expirationdate { get; set; }
+        public Nullable<DateTime> expirationdate { get; set; }
         public string username { get; set; }
 
         public UserInfo userinfo { get; set; }

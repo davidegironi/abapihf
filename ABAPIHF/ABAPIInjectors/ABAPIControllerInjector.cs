@@ -5,6 +5,7 @@
 // Please refer to LICENSE file for licensing information.
 #endregion
 
+using System;
 using System.Collections.Generic;
 using System.Reflection;
 
@@ -25,7 +26,8 @@ namespace AB.API.HF
             public bool IsLoggerSQLEnabled { get; set; }
             public string TokenSecret { get; set; }
             public string TokenAudience { get; set; }
-            public int TokenExpires { get; set; }
+            public string TokenExpiresdaysString { get; set; }
+            public string UsercacheExpiresdaysString { get; set; }
             public string APIAgentConnectionString { get; set; }
             public string PermissionsConnectionString { get; set; }
             public string SettingsConnectionString { get; set; }
@@ -54,7 +56,8 @@ namespace AB.API.HF
         protected bool _isLoggerSQLEnabled = false;
         protected string _tokenSecret = null;
         protected string _tokenAudience = null;
-        protected int _tokenExpires = 60;
+        protected string _tokenExpiresdaysString = "60";
+        protected string _usercacheExpiresdaysString = null;
         protected string _apiAgentConnectionString = null;
         protected string _permissionsConnectionString = null;
         protected string _settingsConnectionString = null;
@@ -76,7 +79,8 @@ namespace AB.API.HF
         public bool IsLoggerSQLEnabled { get { return _isLoggerSQLEnabled; } }
         public string TokenSecret { get { return _tokenSecret; } }
         public string TokenAudience { get { return _tokenAudience; } }
-        public int TokenExpires { get { return _tokenExpires; } }
+        public string TokenExpiresdaysString { get { return _tokenExpiresdaysString; } }
+        public string UsercacheExpiresdaysString { get { return _usercacheExpiresdaysString; } }
         public string APIAgentConnectionString { get { return _apiAgentConnectionString; } }
         public string PermissionsConnectionString { get { return _permissionsConnectionString; } }
         public string SettingsConnectionString { get { return _settingsConnectionString; } }
@@ -102,7 +106,8 @@ namespace AB.API.HF
         /// <param name="isLoggerSQLEnabled"></param>
         /// <param name="tokenSecret"></param>
         /// <param name="tokenAudience"></param>
-        /// <param name="tokenExpires"></param>
+        /// <param name="tokenExpiresdaysString"></param>
+        /// <param name="usercacheExpiresdaysString"></param>
         /// <param name="apiAgentConnectionString"></param>
         /// <param name="permissionsConnectionString"></param>
         /// <param name="settingsConnectionString"></param>
@@ -124,7 +129,8 @@ namespace AB.API.HF
             bool isLoggerSQLEnabled,
             string tokenSecret,
             string tokenAudience,
-            int tokenExpires,
+            string tokenExpiresdaysString,
+            string usercacheExpiresdaysString,
             string apiAgentConnectionString,
             string permissionsConnectionString,
             string settingsConnectionString,
@@ -146,7 +152,8 @@ namespace AB.API.HF
             this._isLoggerSQLEnabled = isLoggerSQLEnabled;
             this._tokenSecret = tokenSecret;
             this._tokenAudience = tokenAudience;
-            this._tokenExpires = tokenExpires;
+            this._tokenExpiresdaysString = tokenExpiresdaysString;
+            this._usercacheExpiresdaysString = usercacheExpiresdaysString;
             this._apiAgentConnectionString = apiAgentConnectionString;
             this._permissionsConnectionString = permissionsConnectionString;
             this._settingsConnectionString = settingsConnectionString;
@@ -165,11 +172,19 @@ namespace AB.API.HF
         /// </summary>
         public virtual void Initialize()
         {
+            Nullable<int> tokenExpiresdays = 60;
+            if (!String.IsNullOrEmpty(_tokenExpiresdaysString))
+                tokenExpiresdays = Convert.ToInt32(_tokenExpiresdaysString);
+            Nullable<int> usercacheExpiresdays = null;
+            if (!String.IsNullOrEmpty(_usercacheExpiresdaysString))
+                usercacheExpiresdays = Convert.ToInt32(_usercacheExpiresdaysString);
+
             _userAgent = new ABAPIAgent(
                 _application,
                 _tokenSecret,
                 _tokenAudience,
-                _tokenExpires,
+                tokenExpiresdays,
+                usercacheExpiresdays,
                 _apiAgentConnectionString,
                 _permissionsConnectionString,
                 _settingsConnectionString,
@@ -196,7 +211,8 @@ namespace AB.API.HF
                 apiInjectorConfig.IsLoggerSQLEnabled,
                 apiInjectorConfig.TokenSecret,
                 apiInjectorConfig.TokenAudience,
-                apiInjectorConfig.TokenExpires,
+                apiInjectorConfig.TokenExpiresdaysString,
+                apiInjectorConfig.UsercacheExpiresdaysString,
                 apiInjectorConfig.APIAgentConnectionString,
                 apiInjectorConfig.PermissionsConnectionString,
                 apiInjectorConfig.SettingsConnectionString,

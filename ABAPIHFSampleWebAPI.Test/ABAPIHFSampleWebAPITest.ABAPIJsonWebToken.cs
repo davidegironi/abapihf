@@ -27,10 +27,15 @@ namespace AB.APIHFSample.WebAPI.Test
             Assert.False(apiToken.ValidateToken(token + "X", ref tokenusername));
             Assert.That(username, Is.Not.EqualTo(tokenusername));
 
+            apiToken = new ABAPIJsonWebToken(secret, issuer, audience, null);
+            token = apiToken.GetToken(username, null);
+            Assert.True(apiToken.ValidateToken(token, ref tokenusername));
+            Assert.That(username, Is.EqualTo(tokenusername));
+
             apiToken = new ABAPIJsonWebToken(secret, issuer, audience, 0);
             token = apiToken.GetToken(username, null);
-            Thread.Sleep(1000);
-            Assert.False(apiToken.ValidateToken(token + "X", ref tokenusername));
+            Thread.Sleep(2000);
+            Assert.False(apiToken.ValidateToken(token, ref tokenusername));
             Assert.That(username, Is.Not.EqualTo(tokenusername));
 
             apiToken = new ABAPIJsonWebToken(secret, issuer, audience, expiresDay);

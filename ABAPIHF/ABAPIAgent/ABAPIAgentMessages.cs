@@ -17,6 +17,8 @@ namespace AB.API.HF
         public const string LoginErrorUnknown = "Unknown error performing login.";
         public const string LogoutError = "Error performing logout.";
         public const string LogoutErrorToken = "Exception happened removing token.";
+        public const string RefrehLoginTokenError = "Error performing login token refresh.";
+        public const string RefrehLoginTokenIsDisabled = "The login token refresh is disabled.";
         public const string SignUpCannot = "Can not sign up.";
         public const string SignOutCannot = "Can not sign out.";
         public const string RestoreParameterCannot = "Can not restore this parameter.";

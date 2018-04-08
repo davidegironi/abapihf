@@ -5,6 +5,7 @@
 // Please refer to LICENSE file for licensing information.
 #endregion
 
+using System;
 using System.Linq;
 using System.Net.Http;
 using System.Web.Http;
@@ -13,6 +14,11 @@ namespace AB.API.HF.Controllers
 {
     public class ABAPIAuthController : GenericController
     {
+        /// <summary>
+        /// Check if the refresh login token expires days can be set by user
+        /// </summary>
+        public bool CanRefreshLoginTokenExpiresdays { get; set; }
+
         /// <summary>
         /// Get response
         /// </summary>
@@ -39,12 +45,31 @@ namespace AB.API.HF.Controllers
         }
 
         /// <summary>
+        /// Put request
+        /// </summary>
+        public class PutRequest
+        {
+            public Nullable<int> expiresdays { get; set; }
+        }
+
+        /// <summary>
+        /// Put response
+        /// </summary>
+        public class PutResponse
+        {
+            public bool islogin { get; set; }
+            public string token { get; set; }
+        }
+
+        /// <summary>
         /// Constructor
         /// </summary>
         /// <param name="injector"></param>
         public ABAPIAuthController(IABAPIControllerInjector injector)
             : base(injector)
-        { }
+        {
+            CanRefreshLoginTokenExpiresdays = false;
+        }
 
         /// <summary>
         /// Check if user is login
@@ -131,6 +156,46 @@ namespace AB.API.HF.Controllers
                     errors = errors.Concat(errorst).ToArray();
                 else
                     errors = errors.Concat(new string[] { ABAPIAgentMessages.LogoutError }).ToArray();
+
+                return APIResponder.WriteInternalServerError(request, errors);
+            }
+        }
+
+        /// <summary>
+        /// Refresh the login token
+        /// </summary>
+        /// <param name="body"></param>
+        /// <returns></returns>
+        [HttpPut]
+        public HttpResponseMessage Put(HttpRequestMessage request, [FromBody]PutRequest body)
+        {
+            //check login
+            if (!APIAgent.IsLogin(authToken))
+                return APIResponder.WriteForbidden(request, new string[] { ABAPIAgentMessages.NotLoggedIn });
+
+            //check if refresh token is enabled
+            if (!CanRefreshLoginTokenExpiresdays)
+                return APIResponder.WriteForbidden(request, new string[] { ABAPIAgentMessages.RefrehLoginTokenIsDisabled });
+
+            string[] errors = new string[] { };
+            string[] errorst = new string[] { };
+
+            //perform the refresh
+            string token = APIAgent.RefreshLoginToken(authToken, false, body.expiresdays, ref errorst);
+
+            //output token if logged in
+            if (token != null)
+                return APIResponder.WriteOK(request, new PutResponse()
+                {
+                    islogin = true,
+                    token = token
+                });
+            else
+            {
+                if (errorst != null && errorst.Count() > 0)
+                    errors = errors.Concat(errorst).ToArray();
+                else
+                    errors = errors.Concat(new string[] { ABAPIAgentMessages.RefrehLoginTokenError }).ToArray();
 
                 return APIResponder.WriteInternalServerError(request, errors);
             }
