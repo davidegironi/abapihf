@@ -67,6 +67,7 @@ namespace AB.APIHFSample.WebAPI
                 UsercacheExpiresdaysString = ConfigurationManager.AppSettings["usercacheExpiresdays"].ToString(),
                 APIAgentConnectionString = ConfigurationManager.AppSettings["apiAgentConnectionString"].ToString(),
                 PermissionsConnectionString = ConfigurationManager.AppSettings["permissionsConnectionString"].ToString(),
+                PermissionsRefreshhoursString = ConfigurationManager.AppSettings["permissionsRefreshhoursString"].ToString(),
                 SettingsConnectionString = ConfigurationManager.AppSettings["settingsConnectionString"].ToString(),
                 ConcurrencyHelperConnectionString = ConfigurationManager.AppSettings["concurrencyHelperConnectionString"].ToString(),
                 LoggerEventsConnectionString = ConfigurationManager.AppSettings["loggerEventsConnectionString"].ToString(),

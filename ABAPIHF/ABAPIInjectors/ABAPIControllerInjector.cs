@@ -30,6 +30,7 @@ namespace AB.API.HF
             public string UsercacheExpiresdaysString { get; set; }
             public string APIAgentConnectionString { get; set; }
             public string PermissionsConnectionString { get; set; }
+            public string PermissionsRefreshhoursString { get; set; }
             public string SettingsConnectionString { get; set; }
             public string ConcurrencyHelperConnectionString { get; set; }
             public string LoggerEventsConnectionString { get; set; }
@@ -60,6 +61,7 @@ namespace AB.API.HF
         protected string _usercacheExpiresdaysString = null;
         protected string _apiAgentConnectionString = null;
         protected string _permissionsConnectionString = null;
+        protected string _permissionsRefreshhoursString = null;
         protected string _settingsConnectionString = null;
         protected string _concurrencyHelperConnectionString = null;
         protected string _loggerEventsConnectionString = null;
@@ -83,6 +85,7 @@ namespace AB.API.HF
         public string UsercacheExpiresdaysString { get { return _usercacheExpiresdaysString; } }
         public string APIAgentConnectionString { get { return _apiAgentConnectionString; } }
         public string PermissionsConnectionString { get { return _permissionsConnectionString; } }
+        public string PermissionsRefreshHoursString { get { return _permissionsRefreshhoursString; } }
         public string SettingsConnectionString { get { return _settingsConnectionString; } }
         public string ConcurrencyHelperConnectionString { get { return _concurrencyHelperConnectionString; } }
         public string LoggerEventsConnectionString { get { return _loggerEventsConnectionString; } }
@@ -110,6 +113,7 @@ namespace AB.API.HF
         /// <param name="usercacheExpiresdaysString"></param>
         /// <param name="apiAgentConnectionString"></param>
         /// <param name="permissionsConnectionString"></param>
+        /// <param name="permissionsRefreshhoursString"></param>
         /// <param name="settingsConnectionString"></param>
         /// <param name="concurrencyHelperConnectionString"></param>
         /// <param name="loggerEventsConnectionString"></param>
@@ -133,6 +137,7 @@ namespace AB.API.HF
             string usercacheExpiresdaysString,
             string apiAgentConnectionString,
             string permissionsConnectionString,
+            string permissionsRefreshhoursString,
             string settingsConnectionString,
             string concurrencyHelperConnectionString,
             string loggerEventsConnectionString,
@@ -156,6 +161,7 @@ namespace AB.API.HF
             this._usercacheExpiresdaysString = usercacheExpiresdaysString;
             this._apiAgentConnectionString = apiAgentConnectionString;
             this._permissionsConnectionString = permissionsConnectionString;
+            this._permissionsRefreshhoursString = permissionsRefreshhoursString;
             this._settingsConnectionString = settingsConnectionString;
             this._concurrencyHelperConnectionString = concurrencyHelperConnectionString;
             this._loggerEventsConnectionString = loggerEventsConnectionString;
@@ -178,6 +184,9 @@ namespace AB.API.HF
             Nullable<int> usercacheExpiresdays = null;
             if (!String.IsNullOrEmpty(_usercacheExpiresdaysString))
                 usercacheExpiresdays = Convert.ToInt32(_usercacheExpiresdaysString);
+            Nullable<int> permissionsRefreshhours = null;
+            if (!String.IsNullOrEmpty(_permissionsRefreshhoursString))
+                permissionsRefreshhours = Convert.ToInt32(_permissionsRefreshhoursString);
 
             _userAgent = new ABAPIAgent(
                 _application,
@@ -187,6 +196,7 @@ namespace AB.API.HF
                 usercacheExpiresdays,
                 _apiAgentConnectionString,
                 _permissionsConnectionString,
+                permissionsRefreshhours,
                 _settingsConnectionString,
                 _userLoginPath,
                 _userLoginArgs);
@@ -215,6 +225,7 @@ namespace AB.API.HF
                 apiInjectorConfig.UsercacheExpiresdaysString,
                 apiInjectorConfig.APIAgentConnectionString,
                 apiInjectorConfig.PermissionsConnectionString,
+                apiInjectorConfig.PermissionsRefreshhoursString,
                 apiInjectorConfig.SettingsConnectionString,
                 apiInjectorConfig.ConcurrencyHelperConnectionString,
                 apiInjectorConfig.LoggerEventsConnectionString,

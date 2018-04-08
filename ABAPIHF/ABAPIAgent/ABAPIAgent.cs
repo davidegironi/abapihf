@@ -50,11 +50,6 @@ namespace AB.API.HF
         public const string GuestUsername = "guest";
 
         /// <summary>
-        /// Hours to refresh the permissions for user
-        /// </summary>
-        private const int PermissionsRefreshHours = 24;
-
-        /// <summary>
         /// Calling application
         /// </summary>
         private Assembly _applicationAssembly = null;
@@ -105,6 +100,11 @@ namespace AB.API.HF
         private readonly string _permissionsConnectionString = "";
 
         /// <summary>
+        /// Hours to refresh the permissions for user
+        /// </summary>
+        private readonly Nullable<int> _permissionsRefreshhours = 60;
+
+        /// <summary>
         /// Settings connection string
         /// </summary>
         private readonly string _settingsConnectionString = "";
@@ -128,6 +128,7 @@ namespace AB.API.HF
             Nullable<int> usercacheExpiresdays,
             string apiAgentConnectionString,
             string permissionsConnectionString,
+            Nullable<int> permissionsRefreshhours,
             string settingsConnectionString,
             string userLoginPath,
             object[] userLoginArgs)
@@ -137,6 +138,7 @@ namespace AB.API.HF
             this._tokenExpiresdays = tokenExpiresdays;
             this._usercacheExpiresdays = usercacheExpiresdays;
             this._permissionsConnectionString = permissionsConnectionString;
+            this._permissionsRefreshhours = permissionsRefreshhours;
             this._settingsConnectionString = settingsConnectionString;
             this._userLoginPath = userLoginPath;
             this._userLoginArgs = userLoginArgs;
@@ -226,7 +228,7 @@ namespace AB.API.HF
                                 LogUsername = _userLogin.LogUsername
                             },
                             permissions = permissions,
-                            permissionsrefreshdate = DateTime.UtcNow.AddHours(PermissionsRefreshHours)
+                            permissionsrefreshdate = (_permissionsRefreshhours != null ? (Nullable<DateTime>)DateTime.UtcNow.AddHours((int)_permissionsRefreshhours) : null)
                         };
                         Set(document);
 
@@ -268,9 +270,12 @@ namespace AB.API.HF
                 ret = (user != null ? true : false);
 
                 //try to rebuild permissions if needed
-                if (user.permissionsrefreshdate < DateTime.UtcNow)
+                if (user.permissionsrefreshdate != null)
                 {
-                    UpdatePermissions(username);
+                    if ((DateTime)user.permissionsrefreshdate < DateTime.UtcNow)
+                    {
+                        UpdatePermissions(username);
+                    }
                 }
             }
 
@@ -703,7 +708,7 @@ namespace AB.API.HF
             {
                 ABAPIHFUser.Permission permissions = GetUserPermission();
                 document.permissions = permissions;
-                document.permissionsrefreshdate = DateTime.UtcNow.AddHours(PermissionsRefreshHours);
+                document.permissionsrefreshdate = (_permissionsRefreshhours != null ? (Nullable<DateTime>)DateTime.UtcNow.AddHours((int)_permissionsRefreshhours) : null);
 
                 try
                 {

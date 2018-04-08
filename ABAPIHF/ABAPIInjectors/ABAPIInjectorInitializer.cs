@@ -37,6 +37,7 @@ namespace AB.API.HF
                     apiInjectorConfig.UsercacheExpiresdaysString,
                     apiInjectorConfig.APIAgentConnectionString,
                     apiInjectorConfig.PermissionsConnectionString,
+                    apiInjectorConfig.PermissionsRefreshhoursString,
                     apiInjectorConfig.SettingsConnectionString,
                     apiInjectorConfig.ConcurrencyHelperConnectionString,
                     apiInjectorConfig.LoggerEventsConnectionString,

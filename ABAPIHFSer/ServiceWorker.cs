@@ -44,6 +44,7 @@ namespace AB.API.HF.Service
                 null,
                 null,
                 null,
+                null,
                 null);
 
             apiAgentPurgeEnabled = Convert.ToBoolean(ConfigurationManager.AppSettings["apiAgentPurgeEnabled"]);
