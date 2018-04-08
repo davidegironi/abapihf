@@ -21,6 +21,7 @@ namespace AB.API.HF
 
         public UserInfo userinfo { get; set; }
         public Permission permissions { get; set; }
+        public DateTime permissionsrefreshdate { get; set; }
 
         /// <summary>
         /// User informations

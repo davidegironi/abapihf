@@ -58,7 +58,8 @@ namespace AB.API.HF.Service
             {
                 CrontabSchedule c = CrontabSchedule.Parse(apiAgentPurgeCronTab);
                 apiAgentPurgeNextOccurrence = c.GetNextOccurrence(DateTime.Now, DateTime.Now.AddYears(1));
-                ApiAgentPurge();
+                if (apiAgentPurgeEnabled)
+                    ApiAgentPurge();
             }
         }
 
@@ -74,7 +75,7 @@ namespace AB.API.HF.Service
             }
             catch
             {
-                log.Error("Exception happened running LoggerEvents Purge.");
+                log.Error("Exception happened running ApiAgent Purge.");
             }
             log.Info("ApiAgent Purge, end.");
         }

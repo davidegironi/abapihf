@@ -50,6 +50,11 @@ namespace AB.API.HF
         public const string GuestUsername = "guest";
 
         /// <summary>
+        /// Hours to refresh the permissions for user
+        /// </summary>
+        private const int PermissionsRefreshHours = 24;
+
+        /// <summary>
         /// Calling application
         /// </summary>
         private Assembly _applicationAssembly = null;
@@ -202,37 +207,12 @@ namespace AB.API.HF
                     }
                     catch { }
 
-                    //get all user permissions
-                    ABAPIHFUser.Permission permissions = new ABAPIHFUser.Permission();
-                    if (ApplicationAssembly != null)
-                    {
-                        permissions.modules = new List<ABAPIHFUser.Permission.Module>();
-                        ABPermissionsClient permissionsClient = new ABPermissionsClient(_permissionsConnectionString);
-                        foreach (Type t in ApplicationAssembly.GetTypes().Where(t => typeof(GenericController).IsAssignableFrom(t)))
-                        {
-                            //get module permission
-                            ABAPIHFUser.Permission.Module permissionModule = new ABAPIHFUser.Permission.Module();
-                            string moduleName = t.Name;
-                            permissionModule.name = moduleName;
-                            permissionModule.permissions = new List<ABAPIHFUser.Permission.Module.Permission>();
-
-                            //load permissions
-                            foreach (string permissionName in permissionsClient.GetUserPermissions(_userLogin.Id, ApplicationName, moduleName).ToList())
-                            {
-                                permissionModule.permissions.Add(new ABAPIHFUser.Permission.Module.Permission()
-                                {
-                                    name = permissionName
-                                });
-                            }
-
-                            //add module permission
-                            permissions.modules.Add(permissionModule);
-                        }
-                    }
-
                     //add current cache
                     try
                     {
+                        //get user permissions
+                        ABAPIHFUser.Permission permissions = GetUserPermission();
+
                         //build the cache document
                         ABAPIHFUser document = new ABAPIHFUser()
                         {
@@ -245,7 +225,8 @@ namespace AB.API.HF
                                 Displayname = _userLogin.Displayname,
                                 LogUsername = _userLogin.LogUsername
                             },
-                            permissions = permissions
+                            permissions = permissions,
+                            permissionsrefreshdate = DateTime.UtcNow.AddHours(PermissionsRefreshHours)
                         };
                         Set(document);
 
@@ -282,7 +263,16 @@ namespace AB.API.HF
             string username = null;
             bool isValidToken = _apiToken.ValidateToken(token, ref username);
             if (isValidToken)
-                ret = (Get(username) != null ? true : false);
+            {
+                ABAPIHFUser user = Get(username);
+                ret = (user != null ? true : false);
+
+                //try to rebuild permissions if needed
+                if (user.permissionsrefreshdate < DateTime.UtcNow)
+                {
+                    UpdatePermissions(username);
+                }
+            }
 
             return ret;
         }
@@ -639,6 +629,9 @@ namespace AB.API.HF
         {
             bool ret = false;
 
+            if (_userCache == null)
+                return ret;
+
             try
             {
                 //purge old cache document
@@ -652,5 +645,78 @@ namespace AB.API.HF
             return ret;
         }
 
+        /// <summary>
+        /// Get all user permissions
+        /// </summary>
+        /// <returns></returns>
+        private ABAPIHFUser.Permission GetUserPermission()
+        {
+            ABAPIHFUser.Permission ret = new ABAPIHFUser.Permission();
+
+            //get all user permissions
+            if (ApplicationAssembly != null)
+            {
+                ret.modules = new List<ABAPIHFUser.Permission.Module>();
+                if (!String.IsNullOrEmpty(_permissionsConnectionString))
+                {
+                    ABPermissionsClient permissionsClient = new ABPermissionsClient(_permissionsConnectionString);
+                    foreach (Type t in ApplicationAssembly.GetTypes().Where(t => typeof(GenericController).IsAssignableFrom(t)))
+                    {
+                        //get module permission
+                        ABAPIHFUser.Permission.Module permissionModule = new ABAPIHFUser.Permission.Module();
+                        string moduleName = t.Name;
+                        permissionModule.name = moduleName;
+                        permissionModule.permissions = new List<ABAPIHFUser.Permission.Module.Permission>();
+
+                        //load permissions
+                        foreach (string permissionName in permissionsClient.GetUserPermissions(_userLogin.Id, ApplicationName, moduleName).ToList())
+                        {
+                            permissionModule.permissions.Add(new ABAPIHFUser.Permission.Module.Permission()
+                            {
+                                name = permissionName
+                            });
+                        }
+
+                        //add module permission
+                        ret.modules.Add(permissionModule);
+                    }
+                }
+            }
+
+            return ret;
+        }
+
+        /// <summary>
+        /// Update the user cache permissions
+        /// </summary>
+        /// <param name="username"></param>
+        /// <returns></returns>
+        public bool UpdatePermissions(string username)
+        {
+            bool ret = false;
+
+            if (_userCache == null)
+                return ret;
+
+            ABAPIHFUser document = Get(username);
+            if (document != null && document.userinfo != null)
+            {
+                ABAPIHFUser.Permission permissions = GetUserPermission();
+                document.permissions = permissions;
+                document.permissionsrefreshdate = DateTime.UtcNow.AddHours(PermissionsRefreshHours);
+
+                try
+                {
+                    _userCache.Update(
+                        Query.EQ("username", username),
+                        Update.Replace(document),
+                        UpdateFlags.Upsert);
+                    ret = true;
+                }
+                catch { }
+            }
+
+            return ret;
+        }
     }
 }
