@@ -14,6 +14,12 @@ namespace AB.APIHFSample.WebAPI.Controllers
     {
         public ABAuthController(IABAPIControllerInjector injector)
             : base(injector)
-        { }
+        {
+            LogEventsEnabledGet = true;
+            LogEventsEnabledPost = true;
+            LogEventsEnabledDelete = true;
+            LogEventsEnabledPut = false;
+            CanRefreshLoginTokenExpiresdays = true;
+        }
     }
 }

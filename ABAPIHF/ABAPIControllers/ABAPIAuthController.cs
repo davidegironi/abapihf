@@ -15,6 +15,26 @@ namespace AB.API.HF.Controllers
     public class ABAPIAuthController : GenericController
     {
         /// <summary>
+        /// LogEvents enabler on Get
+        /// </summary>
+        public bool LogEventsEnabledGet { get; set; }
+
+        /// <summary>
+        /// LogEvents enabler on Post
+        /// </summary>
+        public bool LogEventsEnabledPost { get; set; }
+
+        /// <summary>
+        /// LogEvents enabler on Delete
+        /// </summary>
+        public bool LogEventsEnabledDelete { get; set; }
+
+        /// <summary>
+        /// LogEvents enabler on Put
+        /// </summary>
+        public bool LogEventsEnabledPut { get; set; }
+
+        /// <summary>
         /// Check if the refresh login token expires days can be set by user
         /// </summary>
         public bool CanRefreshLoginTokenExpiresdays { get; set; }
@@ -68,6 +88,10 @@ namespace AB.API.HF.Controllers
         public ABAPIAuthController(IABAPIControllerInjector injector)
             : base(injector)
         {
+            LogEventsEnabledGet = false;
+            LogEventsEnabledPost = false;
+            LogEventsEnabledDelete = false;
+            LogEventsEnabledPut = false;
             CanRefreshLoginTokenExpiresdays = false;
         }
 
@@ -80,10 +104,15 @@ namespace AB.API.HF.Controllers
         {
             //check if logged in
             if (APIAgent.IsLogin(authToken))
+            {
+                if (LogEventsEnabledGet && LoggerEvents != null)
+                    LoggerEvents.Log(Logger.ABLoggerEvents.Level.INFO, "Get", String.Format("Username {0} has passed login status check.", APIAgent.GetUsernameByToken(authToken)));
+
                 return APIResponder.WriteOK(request, new GetResponse()
                 {
                     islogin = true
                 });
+            }
             else
                 return APIResponder.WriteInternalServerError(request, new string[] { ABAPIAgentMessages.NotLoggedIn });
         }
@@ -112,17 +141,25 @@ namespace AB.API.HF.Controllers
 
             //output token if logged in
             if (token != null)
+            {
+                if (LogEventsEnabledPost && LoggerEvents != null)
+                    LoggerEvents.Log(Logger.ABLoggerEvents.Level.INFO, "Post", String.Format("Username {0} is logged in.", APIAgent.GetUsernameByToken(token)));
+
                 return APIResponder.WriteOK(request, new PostResponse()
                 {
                     islogin = true,
                     token = token
                 });
+            }
             else
             {
                 if (errorst != null && errorst.Count() > 0)
                     errors = errors.Concat(errorst).ToArray();
                 else
                     errors = errors.Concat(new string[] { ABAPIAgentMessages.LoginError }).ToArray();
+
+                if (LogEventsEnabledPost && LoggerEvents != null)
+                    LoggerEvents.Log(Logger.ABLoggerEvents.Level.INFO, "Post", String.Format("Can not login due to errors. {0}", String.Join(" ", errors)));
 
                 return APIResponder.WriteInternalServerError(request, errors);
             }
@@ -145,6 +182,9 @@ namespace AB.API.HF.Controllers
             //try the logout
             if (APIAgent.Logout(APIAgent.GetUsernameByToken(authToken), ref errorst))
             {
+                if (LogEventsEnabledDelete && LoggerEvents != null)
+                    LoggerEvents.Log(Logger.ABLoggerEvents.Level.INFO, "Delete", String.Format("Username {0} is logged out.", APIAgent.GetUsernameByToken(authToken)));
+
                 return APIResponder.WriteOK(request, new DeleteResponse()
                 {
                     islogin = false
@@ -156,6 +196,9 @@ namespace AB.API.HF.Controllers
                     errors = errors.Concat(errorst).ToArray();
                 else
                     errors = errors.Concat(new string[] { ABAPIAgentMessages.LogoutError }).ToArray();
+
+                if (LogEventsEnabledDelete && LoggerEvents != null)
+                    LoggerEvents.Log(Logger.ABLoggerEvents.Level.INFO, "Delete", String.Format("Can not logout due to errors. {0}", String.Join(" ", errors)));
 
                 return APIResponder.WriteInternalServerError(request, errors);
             }
@@ -185,17 +228,25 @@ namespace AB.API.HF.Controllers
 
             //output token if logged in
             if (token != null)
+            {
+                if (LogEventsEnabledPut && LoggerEvents != null)
+                    LoggerEvents.Log(Logger.ABLoggerEvents.Level.INFO, "Put", String.Format("Username {0} has refresh the login token.", APIAgent.GetUsernameByToken(token)));
+
                 return APIResponder.WriteOK(request, new PutResponse()
                 {
                     islogin = true,
                     token = token
                 });
+            }
             else
             {
                 if (errorst != null && errorst.Count() > 0)
                     errors = errors.Concat(errorst).ToArray();
                 else
                     errors = errors.Concat(new string[] { ABAPIAgentMessages.RefrehLoginTokenError }).ToArray();
+
+                if (LogEventsEnabledPut && LoggerEvents != null)
+                    LoggerEvents.Log(Logger.ABLoggerEvents.Level.INFO, "Put", String.Format("Can not refresh login token due to errors. {0}", String.Join(" ", errors)));
 
                 return APIResponder.WriteInternalServerError(request, errors);
             }
