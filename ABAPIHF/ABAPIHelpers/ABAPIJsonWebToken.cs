@@ -67,16 +67,15 @@ namespace AB.API.HF
             Nullable<DateTime> expiress = (_expiresdays != null ? (Nullable<DateTime>)DateTime.UtcNow.AddDays((int)_expiresdays).AddSeconds(1) : null);
             if (expires != null)
                 expiress = (DateTime)expires;
+            else
+                expiress = DateTime.UtcNow.AddYears(10);
             if (expiress != null)
             {
                 if ((DateTime)expiress < DateTime.UtcNow)
                     expiress = DateTime.UtcNow.AddSeconds(1);
             }
             else
-            {
-                //expires can not be null
                 expiress = DateTime.UtcNow.AddYears(10);
-            }
 
             //set identity
             ClaimsIdentity identity = new ClaimsIdentity(

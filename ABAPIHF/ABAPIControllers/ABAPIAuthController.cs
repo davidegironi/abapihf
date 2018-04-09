@@ -223,8 +223,12 @@ namespace AB.API.HF.Controllers
             string[] errors = new string[] { };
             string[] errorst = new string[] { };
 
+            //check body
+            if (body == null)
+                return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.InvalidInputBody });
+
             //perform the refresh
-            string token = APIAgent.RefreshLoginToken(authToken, false, body.expiresdays, ref errorst);
+            string token = APIAgent.RefreshLoginToken(authToken, body.expiresdays, ref errorst);
 
             //output token if logged in
             if (token != null)

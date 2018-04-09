@@ -191,13 +191,6 @@ namespace AB.API.HF
 
             if (_userLogin != null)
             {
-                //try logout
-                try
-                {
-                    _userLogin.Logout();
-                }
-                catch { }
-
                 //try login
                 string[] errorst = new string[] { };
                 if (_userLogin.Login(request, ref errorst))
@@ -213,7 +206,7 @@ namespace AB.API.HF
                     try
                     {
                         //get user permissions
-                        ABAPIHFUser.Permission permissions = GetUserPermission();
+                        ABAPIHFUser.Permission permissions = GetUserPermission(_userLogin.Id);
 
                         //build the cache document
                         ABAPIHFUser document = new ABAPIHFUser()
@@ -315,19 +308,6 @@ namespace AB.API.HF
                 errors = errors.Concat(new string[] { ABAPIAgentMessages.NotLoggedIn }).ToArray();
             }
 
-            //try to perform a logout even on the external engine
-            if (ret)
-            {
-                if (_userLogin != null)
-                {
-                    try
-                    {
-                        _userLogin.Logout();
-                    }
-                    catch { }
-                }
-            }
-
             return ret;
         }
 
@@ -335,30 +315,26 @@ namespace AB.API.HF
         /// Refresh the login token
         /// </summary>
         /// <param name="token"></param>
-        /// <param name="defaultexpiresdays"></param>
         /// <param name="expiresdays"></param>
         /// <param name="errors"></param>
         /// <returns></returns>
-        public string RefreshLoginToken(string token, bool defaultexpiresdays, Nullable<int> expiresdays, ref string[] errors)
+        public string RefreshLoginToken(string token, Nullable<int> expiresdays, ref string[] errors)
         {
             string ret = null;
 
             errors = new string[] { };
 
-            if (_userLogin != null)
+            string username = null;
+            bool isValidToken = _apiToken.ValidateToken(token, ref username);
+            if (isValidToken)
             {
-                string username = null;
-                bool isValidToken = _apiToken.ValidateToken(token, ref username);
-                if (isValidToken)
-                    ret = _apiToken.GetToken(_userLogin.Username, (defaultexpiresdays ? null : (expiresdays != null ? (Nullable<DateTime>)DateTime.UtcNow.AddDays((int)expiresdays).AddSeconds(1) : null)));
-                else
-                {
-                    errors = errors.Concat(new string[] { ABAPIAgentMessages.NotLoggedIn }).ToArray();
-                }
+                ABAPIHFUser document = Get(username);
+                if (document != null && document.userinfo != null)
+                    ret = _apiToken.GetToken(document.userinfo.Username, (expiresdays != null ? (Nullable<DateTime>)DateTime.UtcNow.AddDays((int)expiresdays).AddSeconds(1) : null));
             }
             else
             {
-                errors = errors.Concat(new string[] { ABAPIAgentMessages.AuthInstanceError }).ToArray();
+                errors = errors.Concat(new string[] { ABAPIAgentMessages.NotLoggedIn }).ToArray();
             }
 
             return ret;
@@ -653,8 +629,9 @@ namespace AB.API.HF
         /// <summary>
         /// Get all user permissions
         /// </summary>
+        /// <param name="userId"></param>
         /// <returns></returns>
-        private ABAPIHFUser.Permission GetUserPermission()
+        private ABAPIHFUser.Permission GetUserPermission(int userId)
         {
             ABAPIHFUser.Permission ret = new ABAPIHFUser.Permission();
 
@@ -674,7 +651,7 @@ namespace AB.API.HF
                         permissionModule.permissions = new List<ABAPIHFUser.Permission.Module.Permission>();
 
                         //load permissions
-                        foreach (string permissionName in permissionsClient.GetUserPermissions(_userLogin.Id, ApplicationName, moduleName).ToList())
+                        foreach (string permissionName in permissionsClient.GetUserPermissions(userId, ApplicationName, moduleName).ToList())
                         {
                             permissionModule.permissions.Add(new ABAPIHFUser.Permission.Module.Permission()
                             {
@@ -706,7 +683,7 @@ namespace AB.API.HF
             ABAPIHFUser document = Get(username);
             if (document != null && document.userinfo != null)
             {
-                ABAPIHFUser.Permission permissions = GetUserPermission();
+                ABAPIHFUser.Permission permissions = GetUserPermission(document.userinfo.UserId);
                 document.permissions = permissions;
                 document.permissionsrefreshdate = (_permissionsRefreshhours != null ? (Nullable<DateTime>)DateTime.UtcNow.AddHours((int)_permissionsRefreshhours) : null);
 

@@ -36,6 +36,7 @@ namespace AB.API.HF
         public const string InvalidSetting = "Invalid setting.";
         public const string InvalidSettingOrErrorUpserting = "Invalid setting or error happens upserting this value.";
         public const string InvalidRepository = "Invalid repository.";
+        public const string InvalidInputBody = "Invalid input body.";
         public const string CanNotLoadEntity = "Can not load entity.";
         public const string ConcurrencyStatusUnknown = "Unknown concurrency status.";
         public const string ConcurrencyStatusErrorUpdate = "Error updating concurrency status.";
