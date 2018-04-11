@@ -578,6 +578,30 @@ namespace AB.API.HF
         }
 
         /// <summary>
+        /// Load the userid by token
+        /// </summary>
+        /// <param name="token"></param>
+        /// <returns></returns>
+        public Nullable<int> LoadUserId(string token)
+        {
+            Nullable<int> ret = null;
+            string username = null;
+            bool isValidToken = _apiToken.ValidateToken(token, ref username);
+            if (isValidToken)
+            {
+                ABAPIHFUser user = Get(username);
+                if (user != null)
+                {
+                    if (user.userinfo != null)
+                    {
+                        ret = user.userinfo.UserId;
+                    }
+                }
+            }
+            return ret;
+        }
+
+        /// <summary>
         /// Set a user entry
         /// </summary>
         /// <param name="document"></param>
