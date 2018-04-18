@@ -1,21 +1,17 @@
 ﻿#region License
-// Copyright (c) 2016 AvioBrain
+// Copyright (c) 2018 AvioBrain
 //                    Davide Gironi
 //
 // Please refer to LICENSE file for licensing information.
 #endregion
 
-using MongoDB.Bson;
 using System;
 using System.Collections.Generic;
 
 namespace AB.API.HF
 {
-    public class ABAPIHFUser
+    public class ABAPIHFUserCache
     {
-        public ObjectId _id { get; set; }
-        public string _idstring { get; set; }
-
         public Nullable<DateTime> expirationdate { get; set; }
         public string username { get; set; }
 

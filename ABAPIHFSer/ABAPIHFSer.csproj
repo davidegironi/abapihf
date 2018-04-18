@@ -116,6 +116,14 @@
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\ABAPIHFModelMongo\ABAPIHFModelMongo.csproj">
+      <Project>{43a1e5a7-748a-444b-85b1-4ac2f6050ab6}</Project>
+      <Name>ABAPIHFModelMongo</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\ABAPIHFModel\ABAPIHFModel.csproj">
+      <Project>{00de96e7-7d2d-492a-8546-c2d11ebd3fd4}</Project>
+      <Name>ABAPIHFModel</Name>
+    </ProjectReference>
     <ProjectReference Include="..\ABAPIHF\ABAPIHF.csproj">
       <Project>{B13AADDD-DF92-4217-AEAB-C7A22D00A7C7}</Project>
       <Name>ABAPIHF</Name>

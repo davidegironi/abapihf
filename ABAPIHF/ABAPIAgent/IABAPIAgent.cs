@@ -19,7 +19,7 @@ namespace AB.API.HF
         bool IsLogin(string token);
         string RefreshLoginToken(string token, Nullable<int> expiresdays, ref string[] errors);
         Nullable<int> LoadUserId(string token);
-        ABAPIHFUser Get(string username);
+        ABAPIHFUserCache Get(string username);
         string GetUsernameByToken(string token);
         bool SignUp(string request, ref string[] messages, ref string[] errors);
         bool SignOut(string request, ref string[] messages, ref string[] errors);

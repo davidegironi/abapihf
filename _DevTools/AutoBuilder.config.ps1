@@ -6,7 +6,7 @@ $solutionName = "ABAPIHF"
 $versionMajor = "1"
 $versionMinor = "0"
 $versionBuild = GetVersionBuild
-$versionRevision = "11"
+$versionRevision = "12"
 #build version number
 $assemblyVersion = GetVersion $versionMajor $versionMinor $versionBuild $versionRevision
 $fileVersion = $assemblyVersion
@@ -52,7 +52,7 @@ $builds = @(
 				Name = "ABAPIHFSampleWebAPI.Test";
 			},
 			@{
-				Name = "ABAPIHFSampleWebAPI.TestConsole";
+				Name = "ABAPIHFModelMongo.Test";
 			}
 		);
 		#files to include in the release binary package
@@ -62,6 +62,10 @@ $builds = @(
 			@{
 				Name = "ABAPIHFSampleWebAPI.Test";
 				TestDll = "ABAPIHFSampleWebAPI.Test.dll"
+			},
+			@{
+				Name = "ABAPIHFModelMongo.Test";
+				TestDll = "ABAPIHFModelMongo.Test.dll"
 			}
 		);
 		#commands to run before packaging of the release source

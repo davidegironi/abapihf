@@ -57,7 +57,7 @@ namespace AB.API.HF
         /// <param name="username"></param>
         /// <param name="expires"></param>
         /// <returns></returns>
-        public string GetToken(string username, Nullable<DateTime> expires)
+        public string GetToken(string username, string displayname, Nullable<DateTime> expires)
         {
             string ret = null;
 
@@ -80,7 +80,9 @@ namespace AB.API.HF
             //set identity
             ClaimsIdentity identity = new ClaimsIdentity(
                 new[] {
-                    new Claim(ClaimTypes.UserData, username)
+                    new Claim(ClaimTypes.UserData, username),
+                    new Claim("_username", username),
+                    new Claim("_displayname", displayname),
                 });
 
             //set token

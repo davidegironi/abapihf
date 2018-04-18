@@ -25,7 +25,7 @@ namespace AB.API.HF
         string TokenAudience { get; }
         string TokenExpiresdaysString { get; }
         string UsercacheExpiresdaysString { get; }
-        string APIAgentConnectionString { get; }
+        string APIModelConnectionString { get; }
         string PermissionsConnectionString { get; }
         string SettingsConnectionString { get; }
         string ConcurrencyHelperConnectionString { get; }

@@ -158,7 +158,7 @@ namespace AB.APIHFSample.WebAPI.Test
                 TokenAudience = ConfigurationManager.AppSettings["tokenAudience"].ToString(),
                 TokenExpiresdaysString = ConfigurationManager.AppSettings["tokenExpiresdays"].ToString(),
                 UsercacheExpiresdaysString = ConfigurationManager.AppSettings["usercacheExpiresdays"].ToString(),
-                APIAgentConnectionString = ConfigurationManager.AppSettings["apiAgentConnectionString"].ToString(),
+                APIModelConnectionString = ConfigurationManager.AppSettings["apiModelConnectionString"].ToString(),
                 PermissionsConnectionString = ConfigurationManager.AppSettings["permissionsConnectionString"].ToString(),
                 PermissionsRefreshhoursString = ConfigurationManager.AppSettings["permissionsRefreshhoursString"].ToString(),
                 SettingsConnectionString = ConfigurationManager.AppSettings["settingsConnectionString"].ToString(),

@@ -8,7 +8,6 @@
 using AB.Permissions;
 using AB.UserLogin;
 using MongoDB.Driver;
-using MongoDB.Driver.Builders;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -30,14 +29,9 @@ namespace AB.API.HF
         public string ApplicationName { get { return _applicationName; } }
 
         /// <summary>
-        /// Default Mongo collection name
+        /// Data model
         /// </summary>
-        public const string UserCacheCollectionName = "che_usercache";
-
-        /// <summary>
-        /// Mongo collection for the usercache
-        /// </summary>
-        private MongoCollection<ABAPIHFUser> _userCache = null;
+        private IABAPIHFModel _model = null;
 
         /// <summary>
         /// Header content authorization token name
@@ -119,14 +113,13 @@ namespace AB.API.HF
         /// </summary>
         private readonly object[] _userLoginArgs = new object[] { };
 
-#pragma warning disable
         public ABAPIAgent(
             Assembly application,
             string tokenSecret,
             string tokenAudience,
             Nullable<int> tokenExpiresdays,
             Nullable<int> usercacheExpiresdays,
-            string apiAgentConnectionString,
+            string apiModelConnectionString,
             string permissionsConnectionString,
             Nullable<int> permissionsRefreshhours,
             string settingsConnectionString,
@@ -163,18 +156,7 @@ namespace AB.API.HF
             { }
             _userLogin = ABUserLoginInstantiator.CreateUserLoginInstance(userLoginPath, userLoginArgs);
 
-            try
-            {
-                MongoServer loggersql_server = (new MongoClient(apiAgentConnectionString)).GetServer();
-                MongoDatabase loggersql_database = loggersql_server.GetDatabase(MongoUrl.Create(apiAgentConnectionString).DatabaseName);
-                _userCache = loggersql_database.GetCollection<ABAPIHFUser>(UserCacheCollectionName);
-                //create indexes
-                if (!_userCache.IndexExists("userid"))
-                    _userCache.CreateIndex("userid");
-                if (!_userCache.IndexExists("expirationdate"))
-                    _userCache.CreateIndex("expirationdate");
-            }
-            catch { }
+            _model = new ABAPIHFModelMongo(apiModelConnectionString);
         }
 
         /// <summary>
@@ -196,24 +178,20 @@ namespace AB.API.HF
                 if (_userLogin.Login(request, ref errorst))
                 {
                     //remove previous cache document
-                    try
-                    {
-                        _userCache.Remove(Query.EQ("username", _userLogin.Username));
-                    }
-                    catch { }
+                    _model.UserCache.Remove(_userLogin.Username);
 
                     //add current cache
                     try
                     {
                         //get user permissions
-                        ABAPIHFUser.Permission permissions = GetUserPermission(_userLogin.Id);
+                        ABAPIHFUserCache.Permission permissions = GetUserPermission(_userLogin.Id);
 
                         //build the cache document
-                        ABAPIHFUser document = new ABAPIHFUser()
+                        ABAPIHFUserCache document = new ABAPIHFUserCache()
                         {
                             expirationdate = (_usercacheExpiresdays != null ? (Nullable<DateTime>)DateTime.UtcNow.AddDays((int)_usercacheExpiresdays) : null),
                             username = _userLogin.Username,
-                            userinfo = new ABAPIHFUser.UserInfo()
+                            userinfo = new ABAPIHFUserCache.UserInfo()
                             {
                                 UserId = _userLogin.Id,
                                 Username = _userLogin.Username,
@@ -223,10 +201,10 @@ namespace AB.API.HF
                             permissions = permissions,
                             permissionsrefreshdate = (_permissionsRefreshhours != null ? (Nullable<DateTime>)DateTime.UtcNow.AddHours((int)_permissionsRefreshhours) : null)
                         };
-                        Set(document);
+                        _model.UserCache.Add(document);
 
                         //generate token 
-                        ret = _apiToken.GetToken(_userLogin.Username, null);
+                        ret = _apiToken.GetToken(_userLogin.Username, _userLogin.Displayname, null);
                     }
                     catch { }
                 }
@@ -259,7 +237,7 @@ namespace AB.API.HF
             bool isValidToken = _apiToken.ValidateToken(token, ref username);
             if (isValidToken)
             {
-                ABAPIHFUser user = Get(username);
+                ABAPIHFUserCache user = _model.UserCache.Find(username);
                 ret = (user != null ? true : false);
 
                 //try to rebuild permissions if needed
@@ -287,20 +265,13 @@ namespace AB.API.HF
 
             errors = new string[] { };
 
-            if (_userCache == null)
-                return ret;
-
             if (_userLogin != null && _userLogin.Username == username)
             {
-                try
+                //try to remove user cache only if expires days is set
+                if (this._usercacheExpiresdays != null)
                 {
-                    //remove cache document
-                    _userCache.Remove(Query.EQ("username", username));
-                    ret = true;
-                }
-                catch
-                {
-                    errors = errors.Concat(new string[] { ABAPIAgentMessages.LogoutErrorToken }).ToArray();
+                    if (!_model.UserCache.Remove(username))
+                        errors = errors.Concat(new string[] { ABAPIAgentMessages.LogoutErrorToken }).ToArray();
                 }
             }
             else
@@ -328,9 +299,9 @@ namespace AB.API.HF
             bool isValidToken = _apiToken.ValidateToken(token, ref username);
             if (isValidToken)
             {
-                ABAPIHFUser document = Get(username);
+                ABAPIHFUserCache document = _model.UserCache.Find(username);
                 if (document != null && document.userinfo != null)
-                    ret = _apiToken.GetToken(document.userinfo.Username, (expiresdays != null ? (Nullable<DateTime>)DateTime.UtcNow.AddDays((int)expiresdays).AddSeconds(1) : null));
+                    ret = _apiToken.GetToken(document.userinfo.Username, document.userinfo.Displayname, (expiresdays != null ? (Nullable<DateTime>)DateTime.UtcNow.AddDays((int)expiresdays).AddSeconds(1) : null));
             }
             else
             {
@@ -353,9 +324,6 @@ namespace AB.API.HF
 
             messages = new string[] { };
             errors = new string[] { };
-
-            if (_userCache == null)
-                return ret;
 
             string[] errorst = new string[] { };
 
@@ -402,9 +370,6 @@ namespace AB.API.HF
 
             messages = new string[] { };
             errors = new string[] { };
-
-            if (_userCache == null)
-                return ret;
 
             string[] errorst = new string[] { };
 
@@ -454,9 +419,6 @@ namespace AB.API.HF
             messages = new string[] { };
             errors = new string[] { };
 
-            if (_userCache == null)
-                return ret;
-
             string[] errorst = new string[] { };
 
             if (_userLogin != null)
@@ -503,9 +465,6 @@ namespace AB.API.HF
             messages = new string[] { };
             errors = new string[] { };
 
-            if (_userCache == null)
-                return ret;
-
             string[] errorst = new string[] { };
 
             if (_userLogin != null)
@@ -539,33 +498,6 @@ namespace AB.API.HF
         }
 
         /// <summary>
-        /// Get a user entry
-        /// </summary>
-        /// <param name="username"></param>
-        /// <returns></returns>
-        public ABAPIHFUser Get(string username)
-        {
-            ABAPIHFUser ret = null;
-
-            if (_userCache == null)
-                return ret;
-
-            if (username == null)
-                return ret;
-            if (username.Trim().CompareTo("") == 0)
-                return ret;
-
-            try
-            {
-                //get cache document
-                ret = _userCache.FindOne(Query.EQ("username", username));
-            }
-            catch { }
-
-            return ret;
-        }
-
-        /// <summary>
         /// Get the username by token
         /// </summary>
         /// <param name="token"></param>
@@ -589,7 +521,7 @@ namespace AB.API.HF
             bool isValidToken = _apiToken.ValidateToken(token, ref username);
             if (isValidToken)
             {
-                ABAPIHFUser user = Get(username);
+                ABAPIHFUserCache user = _model.UserCache.Find(username);
                 if (user != null)
                 {
                     if (user.userinfo != null)
@@ -602,52 +534,13 @@ namespace AB.API.HF
         }
 
         /// <summary>
-        /// Set a user entry
+        /// Get a user entry
         /// </summary>
-        /// <param name="document"></param>
+        /// <param name="username"></param>
         /// <returns></returns>
-        private bool Set(ABAPIHFUser document)
+        public ABAPIHFUserCache Get(string username)
         {
-            bool ret = false;
-
-            if (_userCache == null)
-                return ret;
-
-            if (document == null)
-                return ret;
-
-            try
-            {
-                //set cache document
-                _userCache.Save(document);
-                ret = true;
-            }
-            catch { }
-
-            return ret;
-        }
-
-        /// <summary>
-        /// Purge older user entry
-        /// </summary>
-        public bool Purge()
-        {
-            bool ret = false;
-
-            if (_userCache == null)
-                return ret;
-
-            try
-            {
-                //purge old cache document
-                _userCache.Remove(Query.And(
-                    Query.LT("expirationdate", DateTime.UtcNow)
-                    ));
-                ret = true;
-            }
-            catch { }
-
-            return ret;
+            return _model.UserCache.Find(username);
         }
 
         /// <summary>
@@ -655,29 +548,29 @@ namespace AB.API.HF
         /// </summary>
         /// <param name="userId"></param>
         /// <returns></returns>
-        private ABAPIHFUser.Permission GetUserPermission(int userId)
+        private ABAPIHFUserCache.Permission GetUserPermission(int userId)
         {
-            ABAPIHFUser.Permission ret = new ABAPIHFUser.Permission();
+            ABAPIHFUserCache.Permission ret = new ABAPIHFUserCache.Permission();
 
             //get all user permissions
             if (ApplicationAssembly != null)
             {
-                ret.modules = new List<ABAPIHFUser.Permission.Module>();
+                ret.modules = new List<ABAPIHFUserCache.Permission.Module>();
                 if (!String.IsNullOrEmpty(_permissionsConnectionString))
                 {
                     ABPermissionsClient permissionsClient = new ABPermissionsClient(_permissionsConnectionString);
                     foreach (Type t in ApplicationAssembly.GetTypes().Where(t => typeof(GenericController).IsAssignableFrom(t)))
                     {
                         //get module permission
-                        ABAPIHFUser.Permission.Module permissionModule = new ABAPIHFUser.Permission.Module();
+                        ABAPIHFUserCache.Permission.Module permissionModule = new ABAPIHFUserCache.Permission.Module();
                         string moduleName = t.Name;
                         permissionModule.name = moduleName;
-                        permissionModule.permissions = new List<ABAPIHFUser.Permission.Module.Permission>();
+                        permissionModule.permissions = new List<ABAPIHFUserCache.Permission.Module.Permission>();
 
                         //load permissions
                         foreach (string permissionName in permissionsClient.GetUserPermissions(userId, ApplicationName, moduleName).ToList())
                         {
-                            permissionModule.permissions.Add(new ABAPIHFUser.Permission.Module.Permission()
+                            permissionModule.permissions.Add(new ABAPIHFUserCache.Permission.Module.Permission()
                             {
                                 name = permissionName
                             });
@@ -701,25 +594,14 @@ namespace AB.API.HF
         {
             bool ret = false;
 
-            if (_userCache == null)
-                return ret;
-
-            ABAPIHFUser document = Get(username);
+            ABAPIHFUserCache document = _model.UserCache.Find(username);
             if (document != null && document.userinfo != null)
             {
-                ABAPIHFUser.Permission permissions = GetUserPermission(document.userinfo.UserId);
+                ABAPIHFUserCache.Permission permissions = GetUserPermission(document.userinfo.UserId);
                 document.permissions = permissions;
                 document.permissionsrefreshdate = (_permissionsRefreshhours != null ? (Nullable<DateTime>)DateTime.UtcNow.AddHours((int)_permissionsRefreshhours) : null);
 
-                try
-                {
-                    _userCache.Update(
-                        Query.EQ("username", username),
-                        Update.Replace(document),
-                        UpdateFlags.Upsert);
-                    ret = true;
-                }
-                catch { }
+                ret = _model.UserCache.Upsert(username, document);
             }
 
             return ret;

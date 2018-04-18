@@ -9,7 +9,6 @@ using NCrontab;
 using System;
 using System.Configuration;
 using System.IO;
-using System.Reflection;
 
 namespace AB.API.HF.Service
 {
@@ -17,13 +16,13 @@ namespace AB.API.HF.Service
     {
         private log4net.ILog log = null;
 
-        private readonly string apiAgentConnectionString = "";
+        private readonly string apiModelConnectionString = "";
 
-        private readonly bool apiAgentPurgeEnabled = false;
-        private readonly string apiAgentPurgeCronTab = "";
-        private DateTime apiAgentPurgeNextOccurrence = DateTime.Now;
+        private readonly bool apiModelUserCachePurgeEnabled = false;
+        private readonly string apiModelUserCachePurgeCronTab = "";
+        private DateTime apiModelUserCachePurgeNextOccurrence = DateTime.Now;
 
-        private ABAPIAgent _apiAgent = null;
+        private IABAPIHFModel _model = null;
 
         public ServiceWorker()
         {
@@ -32,53 +31,42 @@ namespace AB.API.HF.Service
             log4net.Config.XmlConfigurator.Configure(new FileInfo("Config.log4net"));
             log = log4net.LogManager.GetLogger("MainLogger");
 
-            apiAgentConnectionString = ConfigurationManager.AppSettings["apiAgentConnectionString"];
+            apiModelConnectionString = ConfigurationManager.AppSettings["apiModelConnectionString"];
 
-            _apiAgent = new ABAPIAgent(
-                Assembly.GetExecutingAssembly(),
-                null,
-                null,
-                0,
-                null,
-                apiAgentConnectionString,
-                null,
-                null,
-                null,
-                null,
-                null);
+            _model = new ABAPIHFModelMongo(apiModelConnectionString);
 
-            apiAgentPurgeEnabled = Convert.ToBoolean(ConfigurationManager.AppSettings["apiAgentPurgeEnabled"]);
-            apiAgentPurgeCronTab = ConfigurationManager.AppSettings["apiAgentPurgeCronTab"];
+            apiModelUserCachePurgeEnabled = Convert.ToBoolean(ConfigurationManager.AppSettings["apiModelUserCachePurgeEnabled"]);
+            apiModelUserCachePurgeCronTab = ConfigurationManager.AppSettings["apiModelUserCachePurgeCronTab"];
         }
 
         public void Do()
         {
             log.Info("starting...");
 
-            if (apiAgentPurgeNextOccurrence < DateTime.Now || apiAgentPurgeNextOccurrence == null)
+            if (apiModelUserCachePurgeNextOccurrence < DateTime.Now || apiModelUserCachePurgeNextOccurrence == null)
             {
-                CrontabSchedule c = CrontabSchedule.Parse(apiAgentPurgeCronTab);
-                apiAgentPurgeNextOccurrence = c.GetNextOccurrence(DateTime.Now, DateTime.Now.AddYears(1));
-                if (apiAgentPurgeEnabled)
-                    ApiAgentPurge();
+                CrontabSchedule c = CrontabSchedule.Parse(apiModelUserCachePurgeCronTab);
+                apiModelUserCachePurgeNextOccurrence = c.GetNextOccurrence(DateTime.Now, DateTime.Now.AddYears(1));
+                if (apiModelUserCachePurgeEnabled)
+                    ApiModelUserCachePurge();
             }
         }
 
         /// <summary>
         /// Purge old user data
         /// </summary>
-        private void ApiAgentPurge()
+        private void ApiModelUserCachePurge()
         {
-            log.Info("ApiAgent Purge, starting...");
+            log.Info("ApiModelUserCache Purge, starting...");
             try
             {
-                _apiAgent.Purge();
+                _model.UserCache.Purge();
             }
             catch
             {
-                log.Error("Exception happened running ApiAgent Purge.");
+                log.Error("Exception happened running ApiModelUserCache Purge.");
             }
-            log.Info("ApiAgent Purge, end.");
+            log.Info("ApiModelUserCache Purge, end.");
         }
 
     }

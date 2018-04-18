@@ -28,7 +28,7 @@ namespace AB.API.HF
             public string TokenAudience { get; set; }
             public string TokenExpiresdaysString { get; set; }
             public string UsercacheExpiresdaysString { get; set; }
-            public string APIAgentConnectionString { get; set; }
+            public string APIModelConnectionString { get; set; }
             public string PermissionsConnectionString { get; set; }
             public string PermissionsRefreshhoursString { get; set; }
             public string SettingsConnectionString { get; set; }
@@ -59,7 +59,7 @@ namespace AB.API.HF
         protected string _tokenAudience = null;
         protected string _tokenExpiresdaysString = "60";
         protected string _usercacheExpiresdaysString = null;
-        protected string _apiAgentConnectionString = null;
+        protected string _apiModelConnectionString = null;
         protected string _permissionsConnectionString = null;
         protected string _permissionsRefreshhoursString = null;
         protected string _settingsConnectionString = null;
@@ -83,7 +83,7 @@ namespace AB.API.HF
         public string TokenAudience { get { return _tokenAudience; } }
         public string TokenExpiresdaysString { get { return _tokenExpiresdaysString; } }
         public string UsercacheExpiresdaysString { get { return _usercacheExpiresdaysString; } }
-        public string APIAgentConnectionString { get { return _apiAgentConnectionString; } }
+        public string APIModelConnectionString { get { return _apiModelConnectionString; } }
         public string PermissionsConnectionString { get { return _permissionsConnectionString; } }
         public string PermissionsRefreshHoursString { get { return _permissionsRefreshhoursString; } }
         public string SettingsConnectionString { get { return _settingsConnectionString; } }
@@ -111,7 +111,7 @@ namespace AB.API.HF
         /// <param name="tokenAudience"></param>
         /// <param name="tokenExpiresdaysString"></param>
         /// <param name="usercacheExpiresdaysString"></param>
-        /// <param name="apiAgentConnectionString"></param>
+        /// <param name="apiModelConnectionString"></param>
         /// <param name="permissionsConnectionString"></param>
         /// <param name="permissionsRefreshhoursString"></param>
         /// <param name="settingsConnectionString"></param>
@@ -135,7 +135,7 @@ namespace AB.API.HF
             string tokenAudience,
             string tokenExpiresdaysString,
             string usercacheExpiresdaysString,
-            string apiAgentConnectionString,
+            string apiModelConnectionString,
             string permissionsConnectionString,
             string permissionsRefreshhoursString,
             string settingsConnectionString,
@@ -159,7 +159,7 @@ namespace AB.API.HF
             this._tokenAudience = tokenAudience;
             this._tokenExpiresdaysString = tokenExpiresdaysString;
             this._usercacheExpiresdaysString = usercacheExpiresdaysString;
-            this._apiAgentConnectionString = apiAgentConnectionString;
+            this._apiModelConnectionString = apiModelConnectionString;
             this._permissionsConnectionString = permissionsConnectionString;
             this._permissionsRefreshhoursString = permissionsRefreshhoursString;
             this._settingsConnectionString = settingsConnectionString;
@@ -194,7 +194,7 @@ namespace AB.API.HF
                 _tokenAudience,
                 tokenExpiresdays,
                 usercacheExpiresdays,
-                _apiAgentConnectionString,
+                _apiModelConnectionString,
                 _permissionsConnectionString,
                 permissionsRefreshhours,
                 _settingsConnectionString,
@@ -223,7 +223,7 @@ namespace AB.API.HF
                 apiInjectorConfig.TokenAudience,
                 apiInjectorConfig.TokenExpiresdaysString,
                 apiInjectorConfig.UsercacheExpiresdaysString,
-                apiInjectorConfig.APIAgentConnectionString,
+                apiInjectorConfig.APIModelConnectionString,
                 apiInjectorConfig.PermissionsConnectionString,
                 apiInjectorConfig.PermissionsRefreshhoursString,
                 apiInjectorConfig.SettingsConnectionString,

@@ -6,12 +6,13 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 
 namespace AB.API.HF
 {
     public interface IABAPIToken
     {
-        string GetToken(string username, Nullable<DateTime> expiresIn);
+        string GetToken(string username, string displayname, Nullable<DateTime> expiresIn);
         bool ValidateToken(string token, ref string username);
     }
 }

@@ -132,7 +132,7 @@ namespace AB.API.HF
         /// <summary>
         /// Current user info
         /// </summary>
-        protected ABAPIHFUser userData = null;
+        protected ABAPIHFUserCache userData = null;
 
         /// <summary>
         /// Permissions all controllers
@@ -224,10 +224,10 @@ namespace AB.API.HF
                     _permissionsClient = new ABPermissionsClient(injector.PermissionsConnectionString, userData.userinfo.UserId, injector.Application.GetName().Name);
 
                     //load permissions from user data
-                    foreach (ABAPIHFUser.Permission.Module module in userData.permissions.modules)
+                    foreach (ABAPIHFUserCache.Permission.Module module in userData.permissions.modules)
                     {
                         List<string> permissions = new List<string>();
-                        foreach (ABAPIHFUser.Permission.Module.Permission permission in module.permissions)
+                        foreach (ABAPIHFUserCache.Permission.Module.Permission permission in module.permissions)
                             permissions.Add(permission.name);
                         _permissions.Add(module.name, permissions);
                     }
