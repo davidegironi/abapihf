@@ -380,6 +380,10 @@ namespace AB.API.HF
                 {
                     if (_userLogin.SignOut(request, ref messages, ref errorst))
                     {
+                        //remove cache document
+                        if (!String.IsNullOrEmpty(_userLogin.Username))
+                            _model.UserCache.Remove(_userLogin.Username);
+
                         _userLogin.Logout();
 
                         ret = true;
@@ -469,11 +473,15 @@ namespace AB.API.HF
 
             if (_userLogin != null)
             {
-                //try login
+                //check paramenter change login
                 if (_userLogin.CanChangeParameter(request))
                 {
                     if (_userLogin.ChangeParameter(request, ref messages, ref errorst))
                     {
+                        //remove cache document
+                        if (!String.IsNullOrEmpty(_userLogin.Username))
+                            _model.UserCache.Remove(_userLogin.Username);
+
                         ret = true;
                     }
                     else
