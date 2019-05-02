@@ -22,7 +22,7 @@
   </appender>
   <appender name="AccessAppenderMongoDB" type="Log4Mongo.MongoDBAppender, Log4Mongo">
     <connectionStringName value="loggerAccessConnectionString" />
-    <expireAfterSeconds value="3600" />
+    <expireAfterSeconds value="604800" />
     <collectionName value="log_webaccess" />
     <field>
       <name value="timestamp" />
@@ -50,7 +50,7 @@
   </appender>
   <appender name="ErrorsAppenderMongoDB" type="Log4Mongo.MongoDBAppender, Log4Mongo">
     <connectionStringName value="loggerErrorsConnectionString" />
-    <expireAfterSeconds value="3600" />
+    <expireAfterSeconds value="604800" />
     <collectionName value="log_weberrors" />
     <field>
       <name value="timestamp" />
@@ -90,7 +90,7 @@
   </appender>
   <appender name="ExceptionsAppenderMongoDB" type="Log4Mongo.MongoDBAppender, Log4Mongo">
     <connectionStringName value="loggerExceptionsConnectionString" />
-    <expireAfterSeconds value="3600" />
+    <expireAfterSeconds value="604800" />
     <collectionName value="log_webexception" />
     <field>
       <name value="timestamp" />

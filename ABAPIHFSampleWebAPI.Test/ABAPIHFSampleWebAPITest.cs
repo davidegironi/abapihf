@@ -74,7 +74,11 @@ namespace AB.APIHFSample.WebAPI.Test
             {
                 try
                 {
+#if DEBUG
                     application = Assembly.LoadFrom("../../../ABAPIHFSampleWebAPI/bin/ABAPIHFSampleWebAPI.dll");
+#else
+                    application = Assembly.LoadFrom("../../../ABAPIHFSampleWebAPI/bin/Release/ABAPIHFSampleWebAPI.dll");
+#endif
                 }
                 catch { }
             }
@@ -82,20 +86,28 @@ namespace AB.APIHFSample.WebAPI.Test
             {
                 try
                 {
+#if DEBUG
                     application = Assembly.LoadFrom("../ABAPIHFSampleWebAPI/bin/ABAPIHFSampleWebAPI.dll");
+#else
+                    application = Assembly.LoadFrom("../ABAPIHFSampleWebAPI/bin/Release/ABAPIHFSampleWebAPI.dll");
+#endif
                 }
                 catch { }
             }
+            if (application == null)
+            {
+                throw new Exception(TestContext.CurrentContext.TestDirectory);
+            }
 
             _APIHFSampleModel = new ABAPIHFSampleModel(
-                       true,
-                       true,
-                       ConfigurationManager.AppSettings["loggerSQLConnectionString"].ToString(),
-                       null,
-                       application.GetName().Name,
-                       null,
-                       10,
-                       true);
+                   true,
+                   true,
+                   ConfigurationManager.AppSettings["loggerSQLConnectionString"].ToString(),
+                   null,
+                   application.GetName().Name,
+                   null,
+                   10,
+                   true);
             _APIHFSampleLoggedModel = new ABAPIHFSampleLoggedModel(
                        true,
                        true,

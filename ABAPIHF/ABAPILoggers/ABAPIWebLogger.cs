@@ -113,26 +113,32 @@ namespace AB.API.HF
             //try generate meta
             try
             {
-                //generate meta
                 ThreadContext.Properties["meta"] = new
                 {
                     status = (response != null ? response.StatusCode : HttpStatusCode.SeeOther),
                     uri = (request != null ? request.RequestUri : null),
                     header = (request != null ? ABAPIHttpHelper.HeadersToDictionary(request.Headers) : null),
-                    reqbody = (reqbody != null ? reqbody : (request != null ? request.Content.ReadAsStringAsync().Result : null)),
+                    reqbody = (reqbody != null ? reqbody : (request != null && request.Content != null ? request.Content.ReadAsStringAsync().Result : null)),
                     resbody = (response != null ? response.Content.ReadAsStringAsync().Result : null),
                 }.ToBsonDocument();
+            }
+            catch
+            { }
+            //try to generate errors
+            try
+            {
                 ThreadContext.Properties["errors"] = new
                 {
                     errors = errors
                 }.ToBsonDocument();
             }
-            catch { }
+            catch
+            { }
 
             //try log exception
             try
             {
-                LoggerErrors.Error(String.Format("Error {0}", response.StatusCode));
+                LoggerErrors.Error(String.Format("Error {0}.{1}", response != null ? response.StatusCode : HttpStatusCode.InternalServerError, (errors != null && errors.Length > 0 ? " " + String.Join(" ", errors) : null)));
             }
             catch { }
         }
