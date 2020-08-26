@@ -237,13 +237,13 @@ namespace AB.API.HF
             bool isValidToken = _apiToken.ValidateToken(token, ref username);
             if (isValidToken)
             {
-                ABAPIHFUserCache user = _model.UserCache.Find(username);
-                ret = (user != null ? true : false);
+                ABAPIHFUserCache document = _model.UserCache.Find(username);
+                ret = (document != null ? true : false);
 
                 //try to rebuild permissions if needed
-                if (user.permissionsrefreshdate != null)
+                if (document != null && document.permissionsrefreshdate != null)
                 {
-                    if ((DateTime)user.permissionsrefreshdate < DateTime.UtcNow)
+                    if ((DateTime)document.permissionsrefreshdate < DateTime.UtcNow)
                     {
                         UpdatePermissions(username);
                     }
@@ -529,14 +529,9 @@ namespace AB.API.HF
             bool isValidToken = _apiToken.ValidateToken(token, ref username);
             if (isValidToken)
             {
-                ABAPIHFUserCache user = _model.UserCache.Find(username);
-                if (user != null)
-                {
-                    if (user.userinfo != null)
-                    {
-                        ret = user.userinfo.UserId;
-                    }
-                }
+                ABAPIHFUserCache document = _model.UserCache.Find(username);
+                if (document != null && document.userinfo != null)
+                    ret = document.userinfo.UserId;
             }
             return ret;
         }
