@@ -19,21 +19,11 @@ namespace AB.APIHFSample.WebAPI.Test
     {
         private IABAPIControllerInjector _injector = null;
 
-        private IMongoClient _logwebAccessClient = null;
-        private IMongoClient _logwebErrorsClient = null;
-        private IMongoClient _logwebExceptionsClient = null;
-        private IMongoClient _loggerEventsClient = null;
-        private IMongoClient _loggerSQLClient = null;
-        private IMongoDatabase _logwebAccessDatabase = null;
-        private IMongoDatabase _logwebErrorsDatabase = null;
-        private IMongoDatabase _logwebExceptionsDatabase = null;
-        private IMongoDatabase _loggerEventsDatabase = null;
-        private IMongoDatabase _loggerSQLDatabase = null;
-        private IMongoCollection<BsonDocument> _collection_logwebaccess = null;
-        private IMongoCollection<BsonDocument> _collection_logweberrors = null;
-        private IMongoCollection<BsonDocument> _collection_logwebexceptions = null;
-        private IMongoCollection<BsonDocument> _collection_loggerevents = null;
-        private IMongoCollection<BsonDocument> _collection_loggersql = null;
+        private MongoCollection<BsonDocument> _collection_logwebaccess = null;
+        private MongoCollection<BsonDocument> _collection_logweberrors = null;
+        private MongoCollection<BsonDocument> _collection_logwebexceptions = null;
+        private MongoCollection<BsonDocument> _collection_loggerevents = null;
+        private MongoCollection<BsonDocument> _collection_loggersql = null;
 
         private ABAPIHFSampleModel _APIHFSampleModel = null;
         private ABAPIHFSampleLoggedModel _APIHFSampleLoggedModel = null;
@@ -50,25 +40,20 @@ namespace AB.APIHFSample.WebAPI.Test
 
             //initialize logger mongo for test
             string loggerAccessConnectionString = ConfigurationManager.ConnectionStrings["loggerAccessConnectionString"].ConnectionString;
-            _logwebAccessClient = new MongoClient(loggerAccessConnectionString);
-            _logwebAccessDatabase = _logwebAccessClient.GetDatabase(MongoUrl.Create(loggerAccessConnectionString).DatabaseName);
-            _collection_logwebaccess = _logwebAccessDatabase.GetCollection<BsonDocument>("log_webaccess");
+            MongoDatabase logwebAccessDatabase = (new MongoClient(loggerAccessConnectionString)).GetServer().GetDatabase(MongoUrl.Create(loggerAccessConnectionString).DatabaseName);
+            _collection_logwebaccess = logwebAccessDatabase.GetCollection<BsonDocument>("log_webaccess");
             string loggerErrorsConnectionString = ConfigurationManager.ConnectionStrings["loggerErrorsConnectionString"].ConnectionString;
-            _logwebErrorsClient = new MongoClient(loggerErrorsConnectionString);
-            _logwebErrorsDatabase = _logwebErrorsClient.GetDatabase(MongoUrl.Create(loggerErrorsConnectionString).DatabaseName);
-            _collection_logweberrors = _logwebErrorsDatabase.GetCollection<BsonDocument>("log_weberrors");
+            MongoDatabase logwebErrorsDatabase = (new MongoClient(loggerErrorsConnectionString)).GetServer().GetDatabase(MongoUrl.Create(loggerErrorsConnectionString).DatabaseName);
+            _collection_logweberrors = logwebErrorsDatabase.GetCollection<BsonDocument>("log_weberrors");
             string loggerExceptionsConnectionString = ConfigurationManager.ConnectionStrings["loggerExceptionsConnectionString"].ConnectionString;
-            _logwebExceptionsClient = new MongoClient(loggerExceptionsConnectionString);
-            _logwebExceptionsDatabase = _logwebExceptionsClient.GetDatabase(MongoUrl.Create(loggerExceptionsConnectionString).DatabaseName);
-            _collection_logwebexceptions = _logwebExceptionsDatabase.GetCollection<BsonDocument>("log_webexceptions");
+            MongoDatabase logwebExceptionsDatabase = (new MongoClient(loggerExceptionsConnectionString)).GetServer().GetDatabase(MongoUrl.Create(loggerExceptionsConnectionString).DatabaseName);
+            _collection_logwebexceptions = logwebExceptionsDatabase.GetCollection<BsonDocument>("log_webexceptions");
             string loggerEventsConnectionString = ConfigurationManager.AppSettings["loggerEventsConnectionString"];
-            _loggerEventsClient = new MongoClient(loggerEventsConnectionString);
-            _loggerEventsDatabase = _loggerEventsClient.GetDatabase(MongoUrl.Create(loggerEventsConnectionString).DatabaseName);
-            _collection_loggerevents = _logwebAccessDatabase.GetCollection<BsonDocument>("log_loggerevents");
+            MongoDatabase loggerEventsDatabase = (new MongoClient(loggerEventsConnectionString)).GetServer().GetDatabase(MongoUrl.Create(loggerEventsConnectionString).DatabaseName);
+            _collection_loggerevents = logwebAccessDatabase.GetCollection<BsonDocument>("log_loggerevents");
             string loggerSQLConnectionString = ConfigurationManager.AppSettings["loggerSQLConnectionString"];
-            _loggerSQLClient = new MongoClient(loggerSQLConnectionString);
-            _loggerSQLDatabase = _loggerSQLClient.GetDatabase(MongoUrl.Create(loggerSQLConnectionString).DatabaseName);
-            _collection_loggersql = _logwebAccessDatabase.GetCollection<BsonDocument>("log_loggersql");
+            MongoDatabase loggerSQLDatabase = (new MongoClient(loggerSQLConnectionString)).GetServer().GetDatabase(MongoUrl.Create(loggerSQLConnectionString).DatabaseName);
+            _collection_loggersql = logwebAccessDatabase.GetCollection<BsonDocument>("log_loggersql");
 
             if (application == null)
             {
@@ -100,23 +85,23 @@ namespace AB.APIHFSample.WebAPI.Test
             }
 
             _APIHFSampleModel = new ABAPIHFSampleModel(
-                   true,
-                   true,
-                   ConfigurationManager.AppSettings["loggerSQLConnectionString"].ToString(),
-                   null,
-                   application.GetName().Name,
-                   null,
-                   10,
-                   true);
+                true,
+                true,
+                ConfigurationManager.AppSettings["loggerSQLConnectionString"].ToString(),
+                null,
+                application.GetName().Name,
+                null,
+                10,
+                true);
             _APIHFSampleLoggedModel = new ABAPIHFSampleLoggedModel(
-                       true,
-                       true,
-                       ConfigurationManager.AppSettings["loggerSQLConnectionString"].ToString(),
-                       null,
-                       application.GetName().Name,
-                       null,
-                       10,
-                       true);
+                true,
+                true,
+                ConfigurationManager.AppSettings["loggerSQLConnectionString"].ToString(),
+                null,
+                application.GetName().Name,
+                null,
+                10,
+                true);
 
             _APIHFSampleLoggedModel.Table1.Remove(_APIHFSampleLoggedModel.Table1.List().ToArray());
             _APIHFSampleLoggedModel.Table2.Remove(_APIHFSampleLoggedModel.Table2.List().ToArray());

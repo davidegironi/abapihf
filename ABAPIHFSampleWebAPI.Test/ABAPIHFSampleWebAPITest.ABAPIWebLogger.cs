@@ -1,6 +1,5 @@
 ﻿using AB.API.HF;
 using AB.APIHFSample.WebAPI.Controllers;
-using MongoDB.Bson;
 using NUnit.Framework;
 using System.Net;
 using System.Net.Http;
@@ -21,7 +20,7 @@ namespace AB.APIHFSample.WebAPI.Test
             if (!_injector.IsWebLoggerAccessEnabled)
                 return;
 
-            long countPre = _collection_logwebaccess.CountDocuments(new BsonDocument());
+            long countPre = _collection_logwebaccess.Count();
 
             HttpResponseMessage response = null;
             TestABAPIWebLoggerAccessController controller = null;
@@ -31,7 +30,7 @@ namespace AB.APIHFSample.WebAPI.Test
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
 
             //log access is not done by the controller
-            Assert.That(countPre, Is.EqualTo(_collection_logwebaccess.CountDocuments(new BsonDocument())));
+            Assert.That(countPre, Is.EqualTo(_collection_logwebaccess.Count()));
         }
 
         [Test]
@@ -45,7 +44,7 @@ namespace AB.APIHFSample.WebAPI.Test
             if (!_injector.IsWebLoggerErrorsEnabled)
                 return;
 
-            long countPre = _collection_logweberrors.CountDocuments(new BsonDocument());
+            long countPre = _collection_logweberrors.Count();
 
             HttpResponseMessage response = null;
             TestABAPIWebLoggerErrorsController controller = null;
@@ -53,7 +52,7 @@ namespace AB.APIHFSample.WebAPI.Test
             controller = new TestABAPIWebLoggerErrorsController(_injector);
             response = controller.Get(ABAPIHttpHelper.BuildHttpRequestMessage());
             Assert.That(response.StatusCode, Is.Not.EqualTo(HttpStatusCode.OK));
-            Assert.That(countPre + 1, Is.EqualTo(_collection_logweberrors.CountDocuments(new BsonDocument())));
+            Assert.That(countPre + 1, Is.EqualTo(_collection_logweberrors.Count()));
         }
 
         [Test]

@@ -1,6 +1,7 @@
 ﻿using AB.API.HF;
 using AB.APIHFSample.WebAPI.Controllers;
 using MongoDB.Bson;
+using MongoDB.Driver;
 using NUnit.Framework;
 using System.Net;
 using System.Net.Http;
@@ -21,7 +22,7 @@ namespace AB.APIHFSample.WebAPI.Test
             if (!_injector.IsLoggerEventsEnabled)
                 return;
 
-            long countPre = _collection_loggerevents.CountDocuments(new BsonDocument());
+            long countPre = _collection_loggerevents.Count();
             
             HttpResponseMessage response = null;
             TestABLoggerEventsController controller = null;
@@ -30,7 +31,7 @@ namespace AB.APIHFSample.WebAPI.Test
             response = controller.Get(ABAPIHttpHelper.BuildHttpRequestMessage());
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
 
-            Assert.That(countPre + 1, Is.EqualTo(_collection_loggerevents.CountDocuments(new BsonDocument())));
+            Assert.That(countPre + 1, Is.EqualTo(_collection_loggerevents.Count()));
         }
 
         [Test]
@@ -44,7 +45,7 @@ namespace AB.APIHFSample.WebAPI.Test
             if (!_injector.IsLoggerSQLEnabled)
                 return;
 
-            long countPre = _collection_loggersql.CountDocuments(new BsonDocument());
+            long countPre = _collection_loggersql.Count();
 
             HttpResponseMessage response = null;
             TestABLoggerSQLController controller = null;
@@ -53,7 +54,7 @@ namespace AB.APIHFSample.WebAPI.Test
             response = controller.Get(ABAPIHttpHelper.BuildHttpRequestMessage());
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
 
-            Assert.That(countPre + 1, Is.EqualTo(_collection_loggersql.CountDocuments(new BsonDocument())));
+            Assert.That(countPre + 1, Is.EqualTo(_collection_loggersql.Count()));
         }
     }
 }

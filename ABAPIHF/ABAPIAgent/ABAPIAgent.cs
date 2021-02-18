@@ -12,7 +12,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Web;
 
 namespace AB.API.HF
 {
@@ -150,7 +149,11 @@ namespace AB.API.HF
             //set userlogin
             try
             {
+#if DEBUG
+                userLoginPath = this._userLoginPath;
+#else
                 userLoginPath = HttpContext.Current.Server.MapPath("~/" + this._userLoginPath);
+#endif
             }
             catch
             { }

@@ -37,16 +37,22 @@ namespace AB.API.HF
         {
             HttpRequestMessage request = new HttpRequestMessage();
 
-            try
+            if (HttpContext.Current != null)
             {
-                HttpRequestHeaders headers = new HttpClient().DefaultRequestHeaders;
-                request.RequestUri = HttpContext.Current.Request.Url;
-                request.Method = new HttpMethod(HttpContext.Current.Request.HttpMethod);
+                try
+                {
+                    HttpRequestHeaders headers = new HttpClient().DefaultRequestHeaders;
+                    request.RequestUri = HttpContext.Current.Request.Url;
+                    request.Method = new HttpMethod(HttpContext.Current.Request.HttpMethod);
+                }
+                catch
+                {
+                    request = new HttpRequestMessage();
+                }
             }
-            catch
-            {
+            else
                 request = new HttpRequestMessage();
-            }
+
             request.Properties.Add(HttpPropertyKeys.HttpConfigurationKey, new HttpConfiguration());
 
             return request;
