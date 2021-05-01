@@ -6,12 +6,12 @@
 #endregion
 
 using log4net;
-using MongoDB.Bson;
 using System;
 using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Web;
+using System.Web.Script.Serialization;
 
 namespace AB.API.HF
 {
@@ -113,24 +113,24 @@ namespace AB.API.HF
             //try generate meta
             try
             {
-                ThreadContext.Properties["meta"] = new
+                ThreadContext.Properties["meta"] = new JavaScriptSerializer().Serialize(new
                 {
                     status = (response != null ? response.StatusCode : HttpStatusCode.SeeOther),
                     uri = (request != null ? request.RequestUri : null),
                     header = (request != null ? ABAPIHttpHelper.HeadersToDictionary(request.Headers) : null),
                     reqbody = (reqbody != null ? reqbody : (request != null && request.Content != null ? request.Content.ReadAsStringAsync().Result : null)),
-                    resbody = (response != null ? response.Content.ReadAsStringAsync().Result : null),
-                }.ToBsonDocument();
+                    resbody = (response != null ? response.Content.ReadAsStringAsync().Result : null)
+                });
             }
             catch
             { }
             //try to generate errors
             try
             {
-                ThreadContext.Properties["errors"] = new
+                ThreadContext.Properties["errors"] = new JavaScriptSerializer().Serialize(new
                 {
                     errors = errors
-                }.ToBsonDocument();
+                });
             }
             catch
             { }
@@ -173,13 +173,13 @@ namespace AB.API.HF
             try
             {
                 //generate meta
-                ThreadContext.Properties["meta"] = new
+                ThreadContext.Properties["meta"] = new JavaScriptSerializer().Serialize(new
                 {
                     uri = (request != null ? request.RequestUri : null),
                     header = (request != null ? ABAPIHttpHelper.HeadersToDictionary(request.Headers) : null),
                     reqbody = (request != null ? request.Content.ReadAsStringAsync().Result : null),
                     resbody = (response != null ? response.Content.ReadAsStringAsync().Result : null),
-                }.ToBsonDocument();
+                });
             }
             catch { }
 

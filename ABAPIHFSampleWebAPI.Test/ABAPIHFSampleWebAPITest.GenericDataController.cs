@@ -179,7 +179,7 @@ namespace AB.APIHFSample.WebAPI.Test
                 skip = 1,
                 take = 1
             });
-            Assert.That(response.StatusCode, Is.Not.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
 
             response = controller.List(ABAPIHttpHelper.BuildHttpRequestMessage(), new GenericDataControllerRequestResponse<table1>.PostListRequest()
             {
