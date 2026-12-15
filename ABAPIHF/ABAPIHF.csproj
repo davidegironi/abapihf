@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net452</TargetFrameworks>
+    <TargetFrameworks>net472</TargetFrameworks>
     <RootNamespace>AB.API.HF</RootNamespace>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <Version>1.1.30307.0</Version>
@@ -41,11 +41,11 @@
       </PackagePath>
     </None>
   </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="CommonServiceLocator" Version="2.0.6" />
-    <PackageReference Include="EntityFramework" Version="6.0.2" />
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+    <PackageReference Include="CommonServiceLocator" Version="2.0.7" />
+    <PackageReference Include="EntityFramework" Version="6.5.2" />
     <PackageReference Include="log4mongo-net" Version="0.10.0" />
-    <PackageReference Include="log4net" Version="2.0.12" />
+    <PackageReference Include="log4net" Version="3.6.0" />
     <PackageReference Include="Microsoft.AspNet.Mvc" Version="5.2.7" />
     <PackageReference Include="Microsoft.AspNet.Razor" Version="3.2.7" />
     <PackageReference Include="Microsoft.AspNet.WebApi" Version="5.2.7" />
@@ -53,47 +53,27 @@
     <PackageReference Include="Microsoft.AspNet.WebApi.Core" Version="5.2.7" />
     <PackageReference Include="Microsoft.AspNet.WebApi.WebHost" Version="5.2.7" />
     <PackageReference Include="Microsoft.AspNet.WebPages" Version="3.2.7" />
-    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="6.8.0" />
-    <PackageReference Include="Microsoft.IdentityModel.Logging" Version="6.8.0" />
-    <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="6.8.0" />
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.25.0" />
+    <PackageReference Include="Microsoft.IdentityModel.Logging" Version="8.25.0" />
+    <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.25.0" />
     <PackageReference Include="Microsoft.Web.Infrastructure" Version="1.0.0.0" />
-    <PackageReference Include="mongocsharpdriver" Version="1.11.0" />
-    <PackageReference Include="Newtonsoft.Json" Version="12.0.3" />
-    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="6.8.0" />
-    <PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="5.0.0" />
+    <PackageReference Include="mongocsharpdriver" Version="2.30.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
+    <PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="6.1.2" />
     <PackageReference Include="Unity" Version="5.11.10" />
   </ItemGroup>
-  <ItemGroup>
-    <Reference Include="ABDataConcurrencyHelper">
-      <HintPath>..\packages\Ext\ABDataConcurrencyHelper\ABDataConcurrencyHelper.dll</HintPath>
-    </Reference>
-    <Reference Include="ABDataLoggedModel">
-      <HintPath>..\packages\Ext\ABDataLoggedModel\ABDataLoggedModel.dll</HintPath>
-    </Reference>
-    <Reference Include="ABDataModel">
-      <HintPath>..\packages\Ext\ABDataModel\ABDataModel.dll</HintPath>
-    </Reference>
-    <Reference Include="ABLicense">
-      <HintPath>..\packages\Ext\ABLicense\ABLicense.dll</HintPath>
-    </Reference>
-    <Reference Include="ABLoggerEvents">
-      <HintPath>..\packages\Ext\ABLoggerEvents\ABLoggerEvents.dll</HintPath>
-    </Reference>
-    <Reference Include="ABLoggerSQL">
-      <HintPath>..\packages\Ext\ABLoggerSQL\ABLoggerSQL.dll</HintPath>
-    </Reference>
-    <Reference Include="ABLoggerSQLEntity">
-      <HintPath>..\packages\Ext\ABLoggerSQLEntity\ABLoggerSQLEntity.dll</HintPath>
-    </Reference>
-    <Reference Include="ABPermissionsClient">
-      <HintPath>..\packages\Ext\ABPermissionsClient\ABPermissionsClient.dll</HintPath>
-    </Reference>
-    <Reference Include="ABSettingsClient">
-      <HintPath>..\packages\Ext\ABSettingsClient\ABSettingsClient.dll</HintPath>
-    </Reference>
-    <Reference Include="IABUserLogin">
-      <HintPath>..\packages\Ext\IABUserLogin\IABUserLogin.dll</HintPath>
-    </Reference>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+    <PackageReference Include="AvioBrain.DataConcurrencyHelper" Version="1.2.32306.1" />
+    <PackageReference Include="AvioBrain.DataLoggedModel" Version="1.2.32305.1" />
+    <PackageReference Include="AvioBrain.DataModel" Version="1.2.32305.1" />
+    <PackageReference Include="AvioBrain.License" Version="1.2.32306.1" />
+    <PackageReference Include="AvioBrain.LoggerEvents" Version="1.2.32305.3" />
+    <PackageReference Include="AvioBrain.LoggerSQL" Version="1.2.32305.3" />
+    <PackageReference Include="AvioBrain.LoggerSQLEntity" Version="1.2.32305.3" />
+    <PackageReference Include="AvioBrain.PermissionsClient" Version="1.3.32306.1" />
+    <PackageReference Include="AvioBrain.SettingsClient" Version="1.2.32306.1" />
+    <PackageReference Include="AvioBrain.UserLoginInterface" Version="1.3.32309.1" />
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Configuration" />
     <Reference Include="System.Web" />
