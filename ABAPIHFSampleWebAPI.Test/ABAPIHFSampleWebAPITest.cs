@@ -60,9 +60,9 @@ namespace AB.APIHFSample.WebAPI.Test
                 try
                 {
 #if DEBUG
-                    application = Assembly.LoadFrom("../../../ABAPIHFSampleWebAPI/bin/ABAPIHFSampleWebAPI.dll");
+                    application = Assembly.LoadFrom("../../../../ABAPIHFSampleWebAPI/bin/ABAPIHFSampleWebAPI.dll");
 #else
-                    application = Assembly.LoadFrom("../../../ABAPIHFSampleWebAPI/bin/Release/ABAPIHFSampleWebAPI.dll");
+                    application = Assembly.LoadFrom("../../../../ABAPIHFSampleWebAPI/bin/Release/ABAPIHFSampleWebAPI.dll");
 #endif
                 }
                 catch { }
@@ -72,9 +72,9 @@ namespace AB.APIHFSample.WebAPI.Test
                 try
                 {
 #if DEBUG
-                    application = Assembly.LoadFrom("../ABAPIHFSampleWebAPI/bin/ABAPIHFSampleWebAPI.dll");
+                    application = Assembly.LoadFrom("../../ABAPIHFSampleWebAPI/bin/ABAPIHFSampleWebAPI.dll");
 #else
-                    application = Assembly.LoadFrom("../ABAPIHFSampleWebAPI/bin/Release/ABAPIHFSampleWebAPI.dll");
+                    application = Assembly.LoadFrom("../../ABAPIHFSampleWebAPI/bin/Release/ABAPIHFSampleWebAPI.dll");
 #endif
                 }
                 catch { }
@@ -135,7 +135,7 @@ namespace AB.APIHFSample.WebAPI.Test
             object[] userLoginArgs = ConfigurationManager.AppSettings.AllKeys.Where(key => key.StartsWith("userLoginArgs")).Select(key => ConfigurationManager.AppSettings[key]).ToArray();
             if (loadUserLoginSample)
             {
-                userLoginPath = "../../../ABAPIHFSampleWebAPI.ABUserLogin/bin/Debug/ABAPIHFSampleWebAPI.ABUserLogin.dll";
+                userLoginPath = "../../../../ABAPIHFSampleWebAPI.ABUserLogin/bin/Debug/net452/ABAPIHFSampleWebAPI.ABUserLogin.dll";
                 userLoginArgs = new object[] { };
             }
 
