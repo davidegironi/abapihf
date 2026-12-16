@@ -1,26 +1,20 @@
 ﻿using AB.API.HF;
 using AB.APIHFSample.Model;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
 using System.Reflection;
-using System.Web.Http;
 
 namespace AB.APIHFSample.WebAPI
 {
     public static class WebApiConfig
     {
-        public static void Register(HttpConfiguration config)
+        public static void RegisterServices(IServiceCollection services)
         {
-#if DEBUG
-            //reload the app config on DEBUG
-            ABAPIAppConfig.Change("bin\\Web.config");
-#endif
-
-            //Register services
-            ABAPIWebApiConfig.RegisterServices(config, Convert.ToBoolean(ConfigurationManager.AppSettings["isWebLoggerAccessEnabled"].ToString()), Convert.ToBoolean(ConfigurationManager.AppSettings["isWebLoggerExceptionsEnabled"].ToString()));
-
             //Check license
             bool checkLicense = false;
             if (checkLicense)
@@ -77,11 +71,23 @@ namespace AB.APIHFSample.WebAPI
                 InjObjects = injObjects
             };
 
-            //Depedency injector
-            ABAPIWebApiConfig.Inject(config, apiInjectorConfig);
+            ABAPIWebApiConfig.RegisterServices(services, apiInjectorConfig,
+                apiInjectorConfig.IsWebLoggerAccessEnabled, apiInjectorConfig.IsWebLoggerExceptionsEnabled);
+        }
 
-            //Map routes
-            ABAPIWebApiConfig.MapRoutes(config, "api");
+        public static void Configure(IApplicationBuilder app)
+        {
+#if NET472
+            app.UseMvc(routes =>
+            {
+                routes.MapRoute("DataActions", "api/{controller}/{action}");
+                routes.MapRoute("DefaultApi", "api/{controller}/{id?}");
+                routes.MapRoute("NotFound", "{*path}", new { controller = "ABAPINotFound", action = "NotFound" });
+            });
+#else
+            app.UseRouting();
+            app.UseEndpoints(endpoints => ABAPIWebApiConfig.MapRoutes(endpoints, "api"));
+#endif
         }
 
         /// <summary>
