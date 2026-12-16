@@ -6,7 +6,7 @@
 #endregion
 
 using System.Linq;
-#if NET472
+#if NETFRAMEWORK
 using System.Web.Script.Serialization;
 #else
 using System.Text.Json;
@@ -389,7 +389,7 @@ namespace AB.UserLogin
 
         private static T Deserialize<T>(string request)
         {
-#if NET472
+#if NETFRAMEWORK
             return new JavaScriptSerializer().Deserialize<T>(request);
 #else
             return JsonSerializer.Deserialize<T>(request, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });

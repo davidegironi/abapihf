@@ -63,7 +63,7 @@ namespace AB.API.HF.Service
         {
             log.Info("starting...");
 
-            if (apiModelUserCachePurgeNextOccurrence < DateTime.Now || apiModelUserCachePurgeNextOccurrence == null)
+            if (apiModelUserCachePurgeNextOccurrence < DateTime.Now)
             {
                 CrontabSchedule c = CrontabSchedule.Parse(apiModelUserCachePurgeCronTab);
                 apiModelUserCachePurgeNextOccurrence = c.GetNextOccurrence(DateTime.Now, DateTime.Now.AddYears(1));
@@ -71,7 +71,7 @@ namespace AB.API.HF.Service
                     ApiModelUserCachePurge();
             }
 
-            if (log4netMongoDbPurgeNextOccurrence < DateTime.Now || log4netMongoDbPurgeNextOccurrence == null)
+            if (log4netMongoDbPurgeNextOccurrence < DateTime.Now)
             {
                 CrontabSchedule c = CrontabSchedule.Parse(log4netMongoDbPurgeCronTab);
                 log4netMongoDbPurgeNextOccurrence = c.GetNextOccurrence(DateTime.Now, DateTime.Now.AddYears(1));
