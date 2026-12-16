@@ -118,7 +118,7 @@ namespace AB.APIHFSample.WebAPI.Test
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             string token2 = (new JavaScriptSerializer().Deserialize<ABAPIAuthController.PutResponse>(response.Content.ReadAsStringAsync().Result)).token;
             Thread.Sleep(2000);
-            Assert.False(apiToken.ValidateToken(token2, ref tokenusername));
+            Assert.That(apiToken.ValidateToken(token2, ref tokenusername), Is.EqualTo(false));
             Assert.That("testuser", Is.Not.EqualTo(tokenusername));
 
             //do the second refresh
@@ -130,7 +130,7 @@ namespace AB.APIHFSample.WebAPI.Test
                 });
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             string token3 = (new JavaScriptSerializer().Deserialize<ABAPIAuthController.PutResponse>(response.Content.ReadAsStringAsync().Result)).token;
-            Assert.True(apiToken.ValidateToken(token3, ref tokenusername));
+            Assert.That(apiToken.ValidateToken(token3, ref tokenusername), Is.EqualTo(true));
             Assert.That("testuser", Is.EqualTo(tokenusername));
 
             //do logout

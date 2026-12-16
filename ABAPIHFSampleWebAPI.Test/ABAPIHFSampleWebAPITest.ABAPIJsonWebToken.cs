@@ -23,44 +23,44 @@ namespace AB.APIHFSample.WebAPI.Test
 
             apiToken = new ABAPIJsonWebToken(secret, issuer, audience, expiresDay);
             token = apiToken.GetToken(username, displayname, null);
-            Assert.True(apiToken.ValidateToken(token, ref tokenusername));
+            Assert.That(apiToken.ValidateToken(token, ref tokenusername), Is.EqualTo(true));
             Assert.That(username, Is.EqualTo(tokenusername));
-            Assert.False(apiToken.ValidateToken(token + "X", ref tokenusername));
+            Assert.That(apiToken.ValidateToken(token + "X", ref tokenusername), Is.EqualTo(false));
             Assert.That(username, Is.Not.EqualTo(tokenusername));
 
             apiToken = new ABAPIJsonWebToken(secret, issuer, audience, null);
             token = apiToken.GetToken(username, displayname, null);
-            Assert.True(apiToken.ValidateToken(token, ref tokenusername));
+            Assert.That(apiToken.ValidateToken(token, ref tokenusername), Is.EqualTo(true));
             Assert.That(username, Is.EqualTo(tokenusername));
 
             apiToken = new ABAPIJsonWebToken(secret, issuer, audience, 0);
             token = apiToken.GetToken(username, displayname, null);
             Thread.Sleep(2000);
-            Assert.True(apiToken.ValidateToken(token, ref tokenusername));
+            Assert.That(apiToken.ValidateToken(token, ref tokenusername), Is.EqualTo(true));
             Assert.That(username, Is.EqualTo(tokenusername));
 
             apiToken = new ABAPIJsonWebToken(secret, issuer, audience, expiresDay);
             token = apiToken.GetToken(username, displayname, null);
-            Assert.True(apiToken.ValidateToken(token, ref tokenusername));
+            Assert.That(apiToken.ValidateToken(token, ref tokenusername), Is.EqualTo(true));
             Assert.That(username, Is.EqualTo(tokenusername));
             apiToken = new ABAPIJsonWebToken(secret, issuer + "X", audience, expiresDay);
-            Assert.False(apiToken.ValidateToken(token, ref tokenusername));
+            Assert.That(apiToken.ValidateToken(token, ref tokenusername), Is.EqualTo(false));
             Assert.That(username, Is.Not.EqualTo(tokenusername));
 
             apiToken = new ABAPIJsonWebToken(secret, issuer, audience, expiresDay);
             token = apiToken.GetToken(username, displayname, null);
-            Assert.True(apiToken.ValidateToken(token, ref tokenusername));
+            Assert.That(apiToken.ValidateToken(token, ref tokenusername), Is.EqualTo(true));
             Assert.That(username, Is.EqualTo(tokenusername));
             apiToken = new ABAPIJsonWebToken(secret, issuer, audience + "X", expiresDay);
-            Assert.False(apiToken.ValidateToken(token, ref tokenusername));
+            Assert.That(apiToken.ValidateToken(token, ref tokenusername), Is.EqualTo(false));
             Assert.That(username, Is.Not.EqualTo(tokenusername));
 
             apiToken = new ABAPIJsonWebToken(secret, issuer, audience, expiresDay);
             token = apiToken.GetToken(username, displayname, null);
-            Assert.True(apiToken.ValidateToken(token, ref tokenusername));
+            Assert.That(apiToken.ValidateToken(token, ref tokenusername), Is.EqualTo(true));
             Assert.That(username, Is.EqualTo(tokenusername));
             apiToken = new ABAPIJsonWebToken(secret + "X", issuer, audience, expiresDay);
-            Assert.False(apiToken.ValidateToken(token, ref tokenusername));
+            Assert.That(apiToken.ValidateToken(token, ref tokenusername), Is.EqualTo(false));
             Assert.That(username, Is.Not.EqualTo(tokenusername));
         }
     }

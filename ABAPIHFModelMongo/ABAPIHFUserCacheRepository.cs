@@ -22,7 +22,10 @@ namespace AB.API.HF
         /// </summary>
         private IMongoCollection<ABAPIHFUserCacheMongo> _userCache = null;
 
-#pragma warning disable
+        /// <summary>
+        /// Constructor
+        /// </summary>
+        /// <param name="connectionString"></param>
         public ABAPIHFUserCacheRepository(string connectionString)
         {
             try
@@ -30,7 +33,7 @@ namespace AB.API.HF
                 IMongoDatabase loggersql_database = new MongoClient(connectionString).GetDatabase(MongoUrl.Create(connectionString).DatabaseName);
                 _userCache = loggersql_database.GetCollection<ABAPIHFUserCacheMongo>(UserCacheCollectionName);
                 //create indexes
-                _userCache.Indexes.CreateOne(new CreateIndexModel<ABAPIHFUserCacheMongo>(Builders<ABAPIHFUserCacheMongo>.IndexKeys.Ascending("userid")));
+                _userCache.Indexes.CreateOne(new CreateIndexModel<ABAPIHFUserCacheMongo>(Builders<ABAPIHFUserCacheMongo>.IndexKeys.Ascending("username")));
                 _userCache.Indexes.CreateOne(new CreateIndexModel<ABAPIHFUserCacheMongo>(Builders<ABAPIHFUserCacheMongo>.IndexKeys.Ascending("expirationdate")));
             }
             catch { }
@@ -128,20 +131,18 @@ namespace AB.API.HF
 
             try
             {
-                ABAPIHFUserCacheMongo item = new ABAPIHFUserCacheMongo()
-                {
-                    expirationdate = document.expirationdate,
-                    username = document.username,
-                    userinfo = document.userinfo,
-                    permissions = document.permissions,
-                    permissionsrefreshdate = document.permissionsrefreshdate
-                };
+                UpdateDefinition<ABAPIHFUserCacheMongo> update = Builders<ABAPIHFUserCacheMongo>.Update
+                    .Set(x => x.expirationdate, document.expirationdate)
+                    .Set(x => x.username, document.username)
+                    .Set(x => x.userinfo, document.userinfo)
+                    .Set(x => x.permissions, document.permissions)
+                    .Set(x => x.permissionsrefreshdate, document.permissionsrefreshdate);
 
                 //upsert cache document
-                _userCache.ReplaceOne(
+                _userCache.UpdateOne(
                     Builders<ABAPIHFUserCacheMongo>.Filter.Eq("username", username),
-                    item,
-                    new ReplaceOptions { IsUpsert = true });
+                    update,
+                    new UpdateOptions { IsUpsert = true });
                 ret = true;
             }
             catch { }
