@@ -13,11 +13,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
-using System.Web.Http;
+using Microsoft.AspNetCore.Mvc;
 
 namespace AB.API.HF
 {
-    public class GenericController : ApiController, IGenericController
+    public class GenericController : ControllerBase, IGenericController
     {
         /// <summary>
         /// Permissions levels

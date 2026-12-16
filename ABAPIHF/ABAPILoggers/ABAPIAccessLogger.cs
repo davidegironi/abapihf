@@ -5,7 +5,6 @@
 // Please refer to LICENSE file for licensing information.
 #endregion
 
-using System.Web.Http.Filters;
 
 namespace AB.API.HF
 {

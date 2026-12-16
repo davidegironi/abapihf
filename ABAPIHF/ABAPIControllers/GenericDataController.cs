@@ -14,8 +14,8 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Net.Http;
 using System.Reflection;
-using System.Web.Http;
 using System.Web.Script.Serialization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace AB.API.HF
 {

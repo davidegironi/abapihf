@@ -6,10 +6,6 @@
 #endregion
 
 using System;
-using System.Web.Http;
-using System.Web.Http.Controllers;
-using System.Web.Http.Dispatcher;
-using System.Web.Http.ExceptionHandling;
 using Unity;
 
 namespace AB.API.HF
