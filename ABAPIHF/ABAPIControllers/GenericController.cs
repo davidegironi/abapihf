@@ -12,7 +12,6 @@ using AB.Settings;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AB.API.HF
@@ -199,8 +198,9 @@ namespace AB.API.HF
             }
 
             //get authtoken
-            if (HttpContext.Current != null)
-                authToken = HttpContext.Current.Request.Headers[ABAPIAgent.ContentHeaderTokenName];
+            var currentHttpContext = ABAPIWebApiConfig.HttpContextAccessor?.HttpContext;
+            if (currentHttpContext != null)
+                authToken = currentHttpContext.Request.Headers[ABAPIAgent.ContentHeaderTokenName];
             if (authToken == null)
             {
                 if (_injObjects != null)

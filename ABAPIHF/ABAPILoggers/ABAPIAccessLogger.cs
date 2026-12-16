@@ -4,11 +4,12 @@
 //
 // Please refer to LICENSE file for licensing information.
 #endregion
-
+using Microsoft.AspNetCore.Mvc.Filters;
+using System.Threading.Tasks;
 
 namespace AB.API.HF
 {
-    public class ABAPIAccessLogger : ActionFilterAttribute
+    public class ABAPIAccessLogger : IAsyncActionFilter
     {
         ABAPIWebLogger WebLogger = null;
 
@@ -20,11 +21,12 @@ namespace AB.API.HF
         /// <summary>
         /// Log an access
         /// </summary>
-        /// <param name="actionExecutedContext"></param>
-        public override void OnActionExecuted(HttpActionExecutedContext actionExecutedContext)
+        /// <param name="context"></param>
+        /// <param name="next"></param>
+        public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
         {
-            base.OnActionExecuted(actionExecutedContext);
-            WebLogger.LogAccess();
+            await next();
+            WebLogger.LogAccess(context.HttpContext);
         }
 
     }

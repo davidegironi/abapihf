@@ -10,15 +10,17 @@ using System;
 using System.IO;
 using System.Net;
 using System.Net.Http;
-using System.Web;
-using System.Web.Script.Serialization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Extensions;
+using Newtonsoft.Json;
+using System.Linq;
 
 namespace AB.API.HF
 {
     public class ABAPIWebLogger
     {
         // Log4Net configuration filename
-        public const string Log4netConfigurationFilename = "Config.log4net";
+        public const string Log4netConfigurationFilename = "Config.log4net.core";
 
         // Log4Net
         public log4net.ILog LoggerAccess { get; set; }
@@ -55,7 +57,7 @@ namespace AB.API.HF
             {
                 try
                 {
-                    log4net.Config.XmlConfigurator.Configure(new FileInfo(HttpRuntime.AppDomainAppPath + "\\bin\\" + Log4netConfigurationFilename));
+                    log4net.Config.XmlConfigurator.Configure(new FileInfo(Path.Combine(AppContext.BaseDirectory, Log4netConfigurationFilename)));
                 }
                 catch
                 {
@@ -79,6 +81,15 @@ namespace AB.API.HF
         /// <returns></returns>
         public void LogAccess()
         {
+            LogAccess(null);
+        }
+
+        /// <summary>
+        /// Log an access from an ASP.NET Core request.
+        /// </summary>
+        /// <param name="context"></param>
+        public void LogAccess(HttpContext context)
+        {
             if (!IsWebLoggerAccessEnabled)
                 return;
 
@@ -86,7 +97,12 @@ namespace AB.API.HF
             string logMessage = null;
             try
             {
-                logMessage = String.Format("{0} - {1} {2}", HttpContext.Current.Request.ServerVariables["REMOTE_ADDR"].ToString(), HttpContext.Current.Request.HttpMethod, HttpContext.Current.Request.Url);
+                if (context != null)
+                {
+                    string remoteAddress = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+                    string requestUrl = context.Request.GetDisplayUrl();
+                    logMessage = String.Format("{0} - {1} {2}", remoteAddress, context.Request.Method, requestUrl);
+                }
             }
             catch { }
 
@@ -113,7 +129,7 @@ namespace AB.API.HF
             //try generate meta
             try
             {
-                ThreadContext.Properties["meta"] = new JavaScriptSerializer().Serialize(new
+                ThreadContext.Properties["meta"] = JsonConvert.SerializeObject(new
                 {
                     status = (response != null ? response.StatusCode : HttpStatusCode.SeeOther),
                     uri = (request != null ? request.RequestUri : null),
@@ -127,7 +143,7 @@ namespace AB.API.HF
             //try to generate errors
             try
             {
-                ThreadContext.Properties["errors"] = new JavaScriptSerializer().Serialize(new
+                ThreadContext.Properties["errors"] = JsonConvert.SerializeObject(new
                 {
                     errors = errors
                 });
@@ -173,7 +189,7 @@ namespace AB.API.HF
             try
             {
                 //generate meta
-                ThreadContext.Properties["meta"] = new JavaScriptSerializer().Serialize(new
+                ThreadContext.Properties["meta"] = JsonConvert.SerializeObject(new
                 {
                     uri = (request != null ? request.RequestUri : null),
                     header = (request != null ? ABAPIHttpHelper.HeadersToDictionary(request.Headers) : null),
@@ -187,6 +203,33 @@ namespace AB.API.HF
             try
             {
                 LoggerExceptions.Error(ex.Message);
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// Log an exception raised by an ASP.NET Core request.
+        /// </summary>
+        /// <param name="context"></param>
+        /// <param name="ex"></param>
+        public void LogException(HttpContext context, Exception ex)
+        {
+            if (!IsWebLoggerExceptionsEnabled)
+                return;
+
+            string exceptionTrace = "";
+            GetExceptionString(ref exceptionTrace, 0, ex);
+
+            try
+            {
+                ThreadContext.Properties["meta"] = JsonConvert.SerializeObject(new
+                {
+                    uri = context?.Request?.GetDisplayUrl(),
+                    header = context?.Request?.Headers?.ToDictionary(header => header.Key, header => (object)header.Value.ToArray()),
+                    remoteAddress = context?.Connection?.RemoteIpAddress?.ToString()
+                });
+                ThreadContext.Properties["errors"] = JsonConvert.SerializeObject(new { errors = new[] { exceptionTrace } });
+                LoggerExceptions?.Error(ex?.Message);
             }
             catch { }
         }

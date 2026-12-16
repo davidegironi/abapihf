@@ -14,8 +14,8 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Net.Http;
 using System.Reflection;
-using System.Web.Script.Serialization;
 using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
 
 namespace AB.API.HF
 {
@@ -499,7 +499,7 @@ namespace AB.API.HF
                             }
                         }
                     }
-                    return APIResponder.WriteConflict(request, new string[] { ABAPIAgentMessages.UpdateWarningConcurrency, new JavaScriptSerializer().Serialize(valesChanged) });
+                    return APIResponder.WriteConflict(request, new string[] { ABAPIAgentMessages.UpdateWarningConcurrency, JsonConvert.SerializeObject(valesChanged) });
                 }
             }
 
