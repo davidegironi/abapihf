@@ -1,5 +1,9 @@
-﻿using AB.APIHFSample.Model.Entity;
-using AB.Data.Model;
+﻿using AB.Data.Model;
+#if NETFRAMEWORK
+using AB.APIHFSample.Model.Entity;
+#else
+using AB.APIHFSample.Model.Entity.Models;
+#endif
 
 namespace AB.APIHFSample.Model
 {

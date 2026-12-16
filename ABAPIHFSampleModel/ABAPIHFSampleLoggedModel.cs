@@ -1,6 +1,10 @@
-﻿using AB.APIHFSample.Model.Entity;
-using AB.Data.Model;
+﻿using AB.Data.Model;
 using System;
+#if NETFRAMEWORK
+using AB.APIHFSample.Model.Entity;
+#else
+using AB.APIHFSample.Model.Entity.Context;
+#endif
 
 namespace AB.APIHFSample.Model
 {
@@ -27,7 +31,7 @@ namespace AB.APIHFSample.Model
         public ABAPIHFSampleLoggedModel(bool loadExtCalls, bool loggerEnabled, string loggerSQLConnectionString, string username, string application, string module, Nullable<int> exprirationdays, bool loggedrecordsexpiresonremove)
             : base()
         {
-            Type contextType = typeof(abapihftestEntities);
+            Type contextType = typeof(abapihftestContext);
             object[] contextParameters = null;
 
             Initialize(loadExtCalls, contextType, contextParameters, loggerEnabled, loggerSQLConnectionString, username, application, module, exprirationdays, loggedrecordsexpiresonremove);

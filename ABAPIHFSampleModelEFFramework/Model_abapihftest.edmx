@@ -4,7 +4,7 @@
   <edmx:Runtime>
     <!-- SSDL content -->
     <edmx:StorageModels>
-    <Schema Namespace="abapihftestModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2008" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+      <Schema Namespace="abapihftestModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
         <EntityType Name="table1">
           <Key>
             <PropertyRef Name="id" />
@@ -41,25 +41,21 @@
           <EntitySet Name="table2" EntityType="Self.table2" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="table3" EntityType="Self.table3" Schema="dbo" store:Type="Tables" />
         </EntityContainer>
-      </Schema></edmx:StorageModels>
+      </Schema>
+    </edmx:StorageModels>
     <!-- CSDL content -->
     <edmx:ConceptualModels>
       <Schema Namespace="abapihftestModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
-        <EntityContainer Name="abapihftestEntities" annotation:LazyLoadingEnabled="true">
-          <EntitySet Name="table1" EntityType="abapihftestModel.table1" />
-          <EntitySet Name="table2" EntityType="abapihftestModel.table2" />
-          <EntitySet Name="table3" EntityType="abapihftestModel.table3" />
-        </EntityContainer>
         <EntityType Name="table1">
           <Key>
             <PropertyRef Name="id" />
           </Key>
           <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="dtvarchar" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="false" />
+          <Property Name="dtvarchar" Type="String" MaxLength="10" FixedLength="false" Unicode="false" Nullable="false" />
           <Property Name="dtint" Type="Int32" Nullable="false" />
           <Property Name="dtfloat" Type="Double" Nullable="false" />
-          <Property Name="dttext" Type="String" Nullable="false" MaxLength="Max" FixedLength="false" Unicode="false" />
-          <Property Name="dtdecimal" Type="Decimal" Nullable="false" Precision="18" Scale="0" />
+          <Property Name="dttext" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="dtdecimal" Type="Decimal" Precision="18" Scale="0" Nullable="false" />
           <Property Name="dtbit" Type="Boolean" Nullable="false" />
           <Property Name="dtdate" Type="DateTime" Nullable="false" Precision="0" />
           <Property Name="dtdatetime" Type="DateTime" Nullable="false" Precision="3" />
@@ -72,51 +68,56 @@
           </Key>
           <Property Name="id1" Type="Int32" Nullable="false" />
           <Property Name="id2" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="value" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="value" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
         </EntityType>
         <EntityType Name="table3">
           <Key>
             <PropertyRef Name="id" />
           </Key>
           <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="dtvarchar" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="false" />
+          <Property Name="dtvarchar" Type="String" MaxLength="10" FixedLength="false" Unicode="false" Nullable="false" />
         </EntityType>
+        <EntityContainer Name="abapihftestContext" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="table1" EntityType="Self.table1" />
+          <EntitySet Name="table2" EntityType="Self.table2" />
+          <EntitySet Name="table3" EntityType="Self.table3" />
+        </EntityContainer>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
     <edmx:Mappings>
       <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
-        <EntityContainerMapping StorageEntityContainer="abapihftestModelStoreContainer" CdmEntityContainer="abapihftestEntities">
+        <EntityContainerMapping StorageEntityContainer="abapihftestModelStoreContainer" CdmEntityContainer="abapihftestContext">
           <EntitySetMapping Name="table1">
             <EntityTypeMapping TypeName="abapihftestModel.table1">
               <MappingFragment StoreEntitySet="table1">
-                <ScalarProperty Name="dttime" ColumnName="dttime" />
-                <ScalarProperty Name="dtdatetime" ColumnName="dtdatetime" />
-                <ScalarProperty Name="dtdate" ColumnName="dtdate" />
-                <ScalarProperty Name="dtbit" ColumnName="dtbit" />
-                <ScalarProperty Name="dtdecimal" ColumnName="dtdecimal" />
-                <ScalarProperty Name="dttext" ColumnName="dttext" />
-                <ScalarProperty Name="dtfloat" ColumnName="dtfloat" />
-                <ScalarProperty Name="dtint" ColumnName="dtint" />
-                <ScalarProperty Name="dtvarchar" ColumnName="dtvarchar" />
                 <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="dtvarchar" ColumnName="dtvarchar" />
+                <ScalarProperty Name="dtint" ColumnName="dtint" />
+                <ScalarProperty Name="dtfloat" ColumnName="dtfloat" />
+                <ScalarProperty Name="dttext" ColumnName="dttext" />
+                <ScalarProperty Name="dtdecimal" ColumnName="dtdecimal" />
+                <ScalarProperty Name="dtbit" ColumnName="dtbit" />
+                <ScalarProperty Name="dtdate" ColumnName="dtdate" />
+                <ScalarProperty Name="dtdatetime" ColumnName="dtdatetime" />
+                <ScalarProperty Name="dttime" ColumnName="dttime" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="table2">
             <EntityTypeMapping TypeName="abapihftestModel.table2">
               <MappingFragment StoreEntitySet="table2">
-                <ScalarProperty Name="value" ColumnName="value" />
-                <ScalarProperty Name="id2" ColumnName="id2" />
                 <ScalarProperty Name="id1" ColumnName="id1" />
+                <ScalarProperty Name="id2" ColumnName="id2" />
+                <ScalarProperty Name="value" ColumnName="value" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="table3">
             <EntityTypeMapping TypeName="abapihftestModel.table3">
               <MappingFragment StoreEntitySet="table3">
-                <ScalarProperty Name="dtvarchar" ColumnName="dtvarchar" />
                 <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="dtvarchar" ColumnName="dtvarchar" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

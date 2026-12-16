@@ -6,7 +6,6 @@
 #endregion
 
 using MongoDB.Driver;
-using MongoDB.Driver.Builders;
 using System;
 
 namespace AB.API.HF
@@ -21,21 +20,18 @@ namespace AB.API.HF
         /// <summary>
         /// Mongo collection for the usercache
         /// </summary>
-        private MongoCollection<ABAPIHFUserCacheMongo> _userCache = null;
+        private IMongoCollection<ABAPIHFUserCacheMongo> _userCache = null;
 
 #pragma warning disable
         public ABAPIHFUserCacheRepository(string connectionString)
         {
             try
             {
-                MongoServer loggersql_server = (new MongoClient(connectionString)).GetServer();
-                MongoDatabase loggersql_database = loggersql_server.GetDatabase(MongoUrl.Create(connectionString).DatabaseName);
+                IMongoDatabase loggersql_database = new MongoClient(connectionString).GetDatabase(MongoUrl.Create(connectionString).DatabaseName);
                 _userCache = loggersql_database.GetCollection<ABAPIHFUserCacheMongo>(UserCacheCollectionName);
                 //create indexes
-                if (!_userCache.IndexExists("userid"))
-                    _userCache.CreateIndex("userid");
-                if (!_userCache.IndexExists("expirationdate"))
-                    _userCache.CreateIndex("expirationdate");
+                _userCache.Indexes.CreateOne(new CreateIndexModel<ABAPIHFUserCacheMongo>(Builders<ABAPIHFUserCacheMongo>.IndexKeys.Ascending("userid")));
+                _userCache.Indexes.CreateOne(new CreateIndexModel<ABAPIHFUserCacheMongo>(Builders<ABAPIHFUserCacheMongo>.IndexKeys.Ascending("expirationdate")));
             }
             catch { }
         }
@@ -57,7 +53,7 @@ namespace AB.API.HF
             try
             {
                 //get cache document
-                ABAPIHFUserCacheMongo document = _userCache.FindOne(Query.EQ("username", username));
+                ABAPIHFUserCacheMongo document = _userCache.Find(Builders<ABAPIHFUserCacheMongo>.Filter.Eq("username", username)).FirstOrDefault();
 
                 //load output
                 if (document != null)
@@ -106,7 +102,7 @@ namespace AB.API.HF
             try
             {
                 //set cache document
-                _userCache.Save(item);
+                _userCache.InsertOne(item);
                 ret = true;
             }
             catch { }
@@ -132,19 +128,20 @@ namespace AB.API.HF
 
             try
             {
-                //load cache document
-                ABAPIHFUserCacheMongo item = _userCache.FindOne(Query.EQ("username", username));
-                item.expirationdate = document.expirationdate;
-                item.username = document.username;
-                item.userinfo = document.userinfo;
-                item.permissions = document.permissions;
-                item.permissionsrefreshdate = document.permissionsrefreshdate;
+                ABAPIHFUserCacheMongo item = new ABAPIHFUserCacheMongo()
+                {
+                    expirationdate = document.expirationdate,
+                    username = document.username,
+                    userinfo = document.userinfo,
+                    permissions = document.permissions,
+                    permissionsrefreshdate = document.permissionsrefreshdate
+                };
 
                 //upsert cache document
-                _userCache.Update(
-                    Query.EQ("username", username),
-                    Update.Replace(item),
-                    UpdateFlags.Upsert);
+                _userCache.ReplaceOne(
+                    Builders<ABAPIHFUserCacheMongo>.Filter.Eq("username", username),
+                    item,
+                    new ReplaceOptions { IsUpsert = true });
                 ret = true;
             }
             catch { }
@@ -169,7 +166,7 @@ namespace AB.API.HF
             try
             {
                 //remove cache document
-                _userCache.Remove(Query.EQ("username", username));
+                _userCache.DeleteOne(Builders<ABAPIHFUserCacheMongo>.Filter.Eq("username", username));
                 ret = true;
             }
             catch { }
@@ -191,9 +188,7 @@ namespace AB.API.HF
             try
             {
                 //purge old cache document
-                _userCache.Remove(Query.And(
-                    Query.LT("expirationdate", DateTime.UtcNow)
-                    ));
+                _userCache.DeleteMany(Builders<ABAPIHFUserCacheMongo>.Filter.Lt("expirationdate", DateTime.UtcNow));
                 ret = true;
             }
             catch { }

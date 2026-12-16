@@ -1,131 +1,47 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{C691A2DB-C6AA-4515-8B62-AFA887FCB8A6}</ProjectGuid>
-    <OutputType>Library</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <TargetFrameworks>net472;netcoreapp3.1;net8.0</TargetFrameworks>
+    <NoWarn>$(NoWarn);CS8981</NoWarn>
+    <LangVersion>8.0</LangVersion>
     <RootNamespace>AB.APIHFSample.Model</RootNamespace>
-    <AssemblyName>ABAPIHFSampleModel</AssemblyName>
-    <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Version>1.3.32414.1</Version>
+    <AssemblyVersion>1.3.32414.1</AssemblyVersion>
+    <FileVersion>1.3.32414.1</FileVersion>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="ABDataLoggedModel">
-      <HintPath>..\packages\Ext\ABDataLoggedModel\ABDataLoggedModel.dll</HintPath>
-    </Reference>
-    <Reference Include="ABDataModel">
-      <HintPath>..\packages\Ext\ABDataModel\ABDataModel.dll</HintPath>
-    </Reference>
-    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
-      <HintPath>..\packages\EntityFramework.6.0.2\lib\net45\EntityFramework.dll</HintPath>
-    </Reference>
-    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
-      <HintPath>..\packages\EntityFramework.6.0.2\lib\net45\EntityFramework.SqlServer.dll</HintPath>
-    </Reference>
-    <Reference Include="MongoDB.Bson, Version=1.11.0.92, Culture=neutral, PublicKeyToken=f686731cfb9cc103, processorArchitecture=MSIL">
-      <HintPath>..\packages\mongocsharpdriver.1.11.0\lib\net35\MongoDB.Bson.dll</HintPath>
-    </Reference>
-    <Reference Include="MongoDB.Driver, Version=1.11.0.92, Culture=neutral, PublicKeyToken=f686731cfb9cc103, processorArchitecture=MSIL">
-      <HintPath>..\packages\mongocsharpdriver.1.11.0\lib\net35\MongoDB.Driver.dll</HintPath>
-    </Reference>
-    <Reference Include="System" />
-    <Reference Include="System.ComponentModel.DataAnnotations" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Runtime.Serialization" />
-    <Reference Include="System.Security" />
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Data.DataSetExtensions" />
-    <Reference Include="Microsoft.CSharp" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Net.Http" />
-    <Reference Include="System.Xml" />
-  </ItemGroup>
-  <ItemGroup>
-    <Compile Include="ABAPIHFSampleLoggedModel.cs" />
-    <Compile Include="ABAPIHFSampleModel.cs" />
-    <Compile Include="Entity\Model_abapihftest.Context.cs">
-      <AutoGen>True</AutoGen>
+    <Compile Include="..\ABAPIHFSampleModelEFFramework\Model_abapihftest.Designer.cs">
       <DesignTime>True</DesignTime>
-      <DependentUpon>Model_abapihftest.Context.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Entity\Model_abapihftest.cs">
       <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>Model_abapihftest.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Entity\Model_abapihftest.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
       <DependentUpon>Model_abapihftest.edmx</DependentUpon>
     </Compile>
-    <Compile Include="Entity\table1.cs">
-      <DependentUpon>Model_abapihftest.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Entity\table2.cs">
-      <DependentUpon>Model_abapihftest.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Entity\table3.cs">
-      <DependentUpon>Model_abapihftest.tt</DependentUpon>
-    </Compile>
-    <Compile Include="FixEfProviderServicesProblem.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Repository\Table3Repository.cs" />
-    <Compile Include="Repository\Table2Repository.cs" />
-    <Compile Include="Repository\Table1Repository.cs" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="App.config" />
-    <EntityDeploy Include="Entity\Model_abapihftest.edmx">
+    <PackageReference Include="AvioBrain.DataLoggedModel" Version="1.2.32305.1" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+    <PackageReference Include="EntityFramework" Version="6.5.2" />
+    <Compile Include="..\ABAPIHFSampleModelEFFramework\Model_abapihftest.Context.cs" Link="Entity\Framework\Model_abapihftest.Context.cs" />
+    <Compile Include="..\ABAPIHFSampleModelEFFramework\table1.cs" Link="Entity\Framework\table1.cs" />
+    <Compile Include="..\ABAPIHFSampleModelEFFramework\table2.cs" Link="Entity\Framework\table2.cs" />
+    <Compile Include="..\ABAPIHFSampleModelEFFramework\table3.cs" Link="Entity\Framework\table3.cs" />
+    <EntityDeploy Include="..\ABAPIHFSampleModelEFFramework\Model_abapihftest.edmx" Link="Entity\Framework\Model_abapihftest.edmx">
       <Generator>EntityModelCodeGenerator</Generator>
       <LastGenOutput>Model_abapihftest.Designer.cs</LastGenOutput>
+      <EmbedInOutputAssembly>true</EmbedInOutputAssembly>
     </EntityDeploy>
-    <None Include="Entity\Model_abapihftest.edmx.diagram">
-      <DependentUpon>Model_abapihftest.edmx</DependentUpon>
-    </None>
-    <None Include="packages.config" />
+    <None Include="..\ABAPIHFSampleModelEFFramework\Model_abapihftest.edmx.diagram" Link="Entity\Framework\Model_abapihftest.edmx.diagram" />
+    <None Include="..\ABAPIHFSampleModelEFFramework\Model_abapihftest.Context.tt" Link="Entity\Framework\Model_abapihftest.Context.tt" />
+    <None Include="..\ABAPIHFSampleModelEFFramework\Model_abapihftest.tt" Link="Entity\Framework\Model_abapihftest.tt" />
   </ItemGroup>
-  <ItemGroup />
-  <ItemGroup>
-    <Content Include="Entity\Model_abapihftest.Context.tt">
-      <Generator>TextTemplatingFileGenerator</Generator>
-      <DependentUpon>Model_abapihftest.edmx</DependentUpon>
-      <LastGenOutput>Model_abapihftest.Context.cs</LastGenOutput>
-    </Content>
-    <Content Include="Entity\Model_abapihftest.tt">
-      <Generator>TextTemplatingFileGenerator</Generator>
-      <DependentUpon>Model_abapihftest.edmx</DependentUpon>
-      <LastGenOutput>Model_abapihftest.cs</LastGenOutput>
-    </Content>
+  <ItemGroup Condition="'$(TargetFramework)' == 'netcoreapp3.1'">
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="6.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="5.0.0" />
+    <Compile Include="..\ABAPIHFSampleModelEFCore\Entity\**\*.cs" Link="Entity\Core\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
-  <ItemGroup>
-    <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="8.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.32" />
+    <Compile Include="..\ABAPIHFSampleModelEFCore\Entity\**\*.cs" Link="Entity\Core\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
-       Other similar extension points exist, see Microsoft.Common.targets.
-  <Target Name="BeforeBuild">
-  </Target>
-  <Target Name="AfterBuild">
-  </Target>
-  -->
 </Project>

@@ -2,9 +2,9 @@
 using AB.API.HF.Controllers;
 using AB.APIHFSample.WebAPI.Controllers;
 using AB.ModelMini.Settings;
-using AB.ModelMini.Settings.Entity;
+using AB.ModelMini.Settings.Model.Entity;
 using AB.ModelMini.UGP;
-using AB.ModelMini.UGP.Entity;
+using AB.ModelMini.UGP.Model.Entity;
 using NUnit.Framework;
 using System.Linq;
 using System.Net.Http;
@@ -147,91 +147,91 @@ namespace AB.APIHFSample.WebAPI.Test
         public void PermissionsAdd(bool addViewAllApplication)
         {
             //add permissions
-            ugp_application application = new ugp_application()
+            ugp_applications application = new ugp_applications()
             {
                 applications_name = _application
             };
             _modelminiUGP.Applications.Add(application);
-            ugp_application applicationtest = new ugp_application()
+            ugp_applications applicationtest = new ugp_applications()
             {
                 applications_name = _applicationtest
             };
             _modelminiUGP.Applications.Add(applicationtest);
-            ugp_module applicationModule1 = new ugp_module()
+            ugp_modules applicationModule1 = new ugp_modules()
             {
                 applications_id = application.applications_id,
                 modules_name = _applicationModule1
             };
             _modelminiUGP.Modules.Add(applicationModule1);
-            ugp_module applicationtestModule1 = new ugp_module()
+            ugp_modules applicationtestModule1 = new ugp_modules()
             {
                 applications_id = applicationtest.applications_id,
                 modules_name = _applicationtestModule1
             };
             _modelminiUGP.Modules.Add(applicationtestModule1);
-            ugp_module applicationModule2 = new ugp_module()
+            ugp_modules applicationModule2 = new ugp_modules()
             {
                 applications_id = application.applications_id,
                 modules_name = _applicationModule2
             };
             _modelminiUGP.Modules.Add(applicationModule2);
-            _modelminiUGP.Permissions.Add(new ugp_permission()
+            _modelminiUGP.Permissions.Add(new ugp_permissions()
             {
                 modules_id = applicationModule1.modules_id,
                 permissions_name = _applicationModule1Permission1
             });
-            ugp_permission applicationtestModule1Permission1 = new ugp_permission()
+            ugp_permissions applicationtestModule1Permission1 = new ugp_permissions()
             {
                 modules_id = applicationtestModule1.modules_id,
                 permissions_name = _applicationtestModule1Permission1
             };
             _modelminiUGP.Permissions.Add(applicationtestModule1Permission1);
-            _modelminiUGP.PermissionsMembers.Add(new ugp_permissionsmember()
+            _modelminiUGP.PermissionsMembers.Add(new ugp_permissionsmembers()
             {
                 permissions_id = applicationtestModule1Permission1.permissions_id,
                 permissionsmembers_allowdeny = 1,
                 users_id = null,
                 groups_id = null
             });
-            ugp_permission applicationModule2Permission1 = new ugp_permission()
+            ugp_permissions applicationModule2Permission1 = new ugp_permissions()
             {
                 modules_id = applicationModule2.modules_id,
                 permissions_name = _applicationModule2Permission1
             };
             _modelminiUGP.Permissions.Add(applicationModule2Permission1);
-            _modelminiUGP.PermissionsMembers.Add(new ugp_permissionsmember()
+            _modelminiUGP.PermissionsMembers.Add(new ugp_permissionsmembers()
             {
                 permissions_id = applicationModule2Permission1.permissions_id,
                 permissionsmembers_allowdeny = 1,
                 users_id = null,
                 groups_id = null
             });
-            ugp_module applicationModule4 = new ugp_module()
+            ugp_modules applicationModule4 = new ugp_modules()
             {
                 applications_id = application.applications_id,
                 modules_name = _applicationModule4
             };
             _modelminiUGP.Modules.Add(applicationModule4);
-            ugp_permission applicationModule4Permission1 = new ugp_permission()
+            ugp_permissions applicationModule4Permission1 = new ugp_permissions()
             {
                 modules_id = applicationModule4.modules_id,
                 permissions_name = _applicationModule4Permission1
             };
             _modelminiUGP.Permissions.Add(applicationModule4Permission1);
-            ugp_permission applicationModule4Permission2 = new ugp_permission()
+            ugp_permissions applicationModule4Permission2 = new ugp_permissions()
             {
                 modules_id = applicationModule4.modules_id,
                 permissions_name = _applicationModule4Permission2
             };
             _modelminiUGP.Permissions.Add(applicationModule4Permission2);
-            _modelminiUGP.PermissionsMembers.Add(new ugp_permissionsmember()
+            _modelminiUGP.PermissionsMembers.Add(new ugp_permissionsmembers()
             {
                 permissions_id = applicationModule4Permission1.permissions_id,
                 permissionsmembers_allowdeny = 1,
                 users_id = null,
                 groups_id = null
             });
-            _modelminiUGP.PermissionsMembers.Add(new ugp_permissionsmember()
+            _modelminiUGP.PermissionsMembers.Add(new ugp_permissionsmembers()
             {
                 permissions_id = applicationModule4Permission2.permissions_id,
                 permissionsmembers_allowdeny = 1,
@@ -240,19 +240,19 @@ namespace AB.APIHFSample.WebAPI.Test
             });
             if (addViewAllApplication)
             {
-                ugp_module applicationModule3 = new ugp_module()
+                ugp_modules applicationModule3 = new ugp_modules()
                 {
                     applications_id = application.applications_id,
                     modules_name = _applicationModule3
                 };
                 _modelminiUGP.Modules.Add(applicationModule3);
-                ugp_permission permissions_id3 = new ugp_permission()
+                ugp_permissions permissions_id3 = new ugp_permissions()
                 {
                     modules_id = applicationModule3.modules_id,
                     permissions_name = _applicationModule3Permission1
                 };
                 _modelminiUGP.Permissions.Add(permissions_id3);
-                _modelminiUGP.PermissionsMembers.Add(new ugp_permissionsmember()
+                _modelminiUGP.PermissionsMembers.Add(new ugp_permissionsmembers()
                 {
                     permissions_id = permissions_id3.permissions_id,
                     permissionsmembers_allowdeny = 1,
@@ -287,47 +287,47 @@ namespace AB.APIHFSample.WebAPI.Test
         public void SettingsAdd()
         {
             //add settings
-            set_application application = new set_application()
+            set_applications application = new set_applications()
             {
                 applications_name = _application
             };
             _modelminiSettings.Applications.Add(application);
-            set_application applicationtest = new set_application()
+            set_applications applicationtest = new set_applications()
             {
                 applications_name = _applicationtest
             };
             _modelminiSettings.Applications.Add(applicationtest);
-            set_module applicationModule1 = new set_module()
+            set_modules applicationModule1 = new set_modules()
             {
                 applications_id = application.applications_id,
                 modules_name = _applicationModule1
             };
             _modelminiSettings.Modules.Add(applicationModule1);
-            set_module applicationtestModule1 = new set_module()
+            set_modules applicationtestModule1 = new set_modules()
             {
                 applications_id = applicationtest.applications_id,
                 modules_name = _applicationtestModule1
             };
             _modelminiSettings.Modules.Add(applicationtestModule1);
-            set_setting applicationModule1Setting1 = new set_setting()
+            set_settings applicationModule1Setting1 = new set_settings()
             {
                 modules_id = applicationModule1.modules_id,
                 settings_name = _applicationModule1Setting1
             };
             _modelminiSettings.Settings.Add(applicationModule1Setting1);
-            set_setting applicationtestModule1Setting1 = new set_setting()
+            set_settings applicationtestModule1Setting1 = new set_settings()
             {
                 modules_id = applicationModule1.modules_id,
                 settings_name = _applicationtestModule1Setting1
             };
             _modelminiSettings.Settings.Add(applicationtestModule1Setting1);
-            _modelminiSettings.SettingsValues.Add(new set_settingsvalue()
+            _modelminiSettings.SettingsValues.Add(new set_settingsvalues()
             {
                 settings_id = applicationModule1Setting1.settings_id,
                 users_id = null,
                 settingsvalues_value = "test"
             });
-            _modelminiSettings.SettingsValues.Add(new set_settingsvalue()
+            _modelminiSettings.SettingsValues.Add(new set_settingsvalues()
             {
                 settings_id = applicationModule1Setting1.settings_id,
                 users_id = _userid,
@@ -362,7 +362,7 @@ namespace AB.APIHFSample.WebAPI.Test
             //add users
             try
             {
-                _modelminiUGP.Users.Add(new ugp_user() { users_username = "Test_User104", users_displayname = "Test_User104" });
+                _modelminiUGP.Users.Add(new ugp_users() { users_username = "Test_User104", users_displayname = "Test_User104" });
             }
             catch { }
         }

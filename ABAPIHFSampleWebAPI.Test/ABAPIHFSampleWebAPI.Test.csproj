@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk;Microsoft.NET.Sdk.Publish">
   <PropertyGroup>
-    <TargetFrameworks>net452</TargetFrameworks>
+    <TargetFrameworks>net472</TargetFrameworks>
     <RootNamespace>AB.APIHFSample.WebAPI.Test</RootNamespace>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <Version>1.1.30307.0</Version>
@@ -27,10 +27,10 @@
     <TransformXml Source="App.config" Destination="$(IntermediateOutputPath)$(TargetFileName).config" Transform="App.$(Configuration).config" />
   </Target>
   <ItemGroup>
-    <PackageReference Include="CommonServiceLocator" Version="2.0.6" />
-    <PackageReference Include="EntityFramework" Version="6.0.2" />
+    <PackageReference Include="CommonServiceLocator" Version="2.0.7" />
+    <PackageReference Include="EntityFramework" Version="6.5.2" />
     <PackageReference Include="log4mongo-net" Version="0.10.0" />
-    <PackageReference Include="log4net" Version="2.0.12" />
+    <PackageReference Include="log4net" Version="3.6.0" />
     <PackageReference Include="Microsoft.AspNet.Mvc" Version="5.2.7" />
     <PackageReference Include="Microsoft.AspNet.Razor" Version="3.2.7" />
     <PackageReference Include="Microsoft.AspNet.WebApi.Client" Version="5.2.7" />
@@ -38,55 +38,32 @@
     <PackageReference Include="Microsoft.AspNet.WebApi.WebHost" Version="5.2.7" />
     <PackageReference Include="Microsoft.AspNet.WebPages" Version="3.2.7" />
     <PackageReference Include="Microsoft.Web.Infrastructure" Version="1.0.0.0" />
-    <PackageReference Include="mongocsharpdriver" Version="1.11.0" />
-    <PackageReference Include="Newtonsoft.Json" Version="12.0.3" />
+    <PackageReference Include="mongocsharpdriver" Version="2.30.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="NUnit" Version="3.13.1" />
-    <PackageReference Include="NUnit3TestAdapter" Version="3.17.0">
+    <PackageReference Include="NUnit3TestAdapter" Version="6.4.0">
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="5.0.0" />
+    <PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="6.1.2" />
     <PackageReference Include="Unity" Version="5.11.10" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="16.0.1" />
-    <PackageReference Include="MSTest.TestAdapter" Version="1.4.0" />
-    <PackageReference Include="MSTest.TestFramework" Version="1.4.0" />
+    <PackageReference Include="MSTest.TestAdapter" Version="4.5.3" />
+    <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
   </ItemGroup>
   <ItemGroup>
-    <Reference Include="ABDataConcurrencyHelper">
-      <HintPath>..\packages\Ext\ABDataConcurrencyHelper\ABDataConcurrencyHelper.dll</HintPath>
-    </Reference>
-    <Reference Include="ABDataLoggedModel">
-      <HintPath>..\packages\Ext\ABDataLoggedModel\ABDataLoggedModel.dll</HintPath>
-    </Reference>
-    <Reference Include="ABDataModel">
-      <HintPath>..\packages\Ext\ABDataModel\ABDataModel.dll</HintPath>
-    </Reference>
-    <Reference Include="ABLinqDataModel">
-      <HintPath>..\packages\Ext\ABLinqDataModel\ABLinqDataModel.dll</HintPath>
-    </Reference>
-    <Reference Include="ABLoggerEvents">
-      <HintPath>..\packages\Ext\ABLoggerEvents\ABLoggerEvents.dll</HintPath>
-    </Reference>
-    <Reference Include="ABLoggerSQL">
-      <HintPath>..\packages\Ext\ABLoggerSQL\ABLoggerSQL.dll</HintPath>
-    </Reference>
-    <Reference Include="ABLoggerSQLEntity">
-      <HintPath>..\packages\Ext\ABLoggerSQLEntity\ABLoggerSQLEntity.dll</HintPath>
-    </Reference>
-    <Reference Include="ABModelMiniSettings">
-      <HintPath>..\packages\Ext\ABModelMiniSettings\ABModelMiniSettings.dll</HintPath>
-    </Reference>
-    <Reference Include="ABModelMiniUGP">
-      <HintPath>..\packages\Ext\ABModelMiniUGP\ABModelMiniUGP.dll</HintPath>
-    </Reference>
-    <Reference Include="ABPermissionsClient">
-      <HintPath>..\packages\Ext\ABPermissionsClient\ABPermissionsClient.dll</HintPath>
-    </Reference>
-    <Reference Include="ABSettingsClient">
-      <HintPath>..\packages\Ext\ABSettingsClient\ABSettingsClient.dll</HintPath>
-    </Reference>
-    <Reference Include="IABUserLogin">
-      <HintPath>..\packages\Ext\IABUserLogin\IABUserLogin.dll</HintPath>
-    </Reference>
+    <PackageReference Include="AvioBrain.DataConcurrencyHelper" Version="1.2.32306.1" />
+    <PackageReference Include="AvioBrain.DataLoggedModel" Version="1.2.32305.1" />
+    <PackageReference Include="AvioBrain.DataModel" Version="1.2.32305.1" />
+    <PackageReference Include="AvioBrain.LinqDataModel" Version="1.2.32305.1" />
+    <PackageReference Include="AvioBrain.LoggerEvents" Version="1.2.32305.3" />
+    <PackageReference Include="AvioBrain.LoggerSQL" Version="1.2.32305.3" />
+    <PackageReference Include="AvioBrain.LoggerSQLEntity" Version="1.2.32305.3" />
+    <PackageReference Include="AvioBrain.ModelMiniSettings" Version="1.1.32306.2" />
+    <PackageReference Include="AvioBrain.ModelMiniUGP" Version="1.1.32306.2" />
+    <PackageReference Include="AvioBrain.PermissionsClient" Version="1.3.32306.1" />
+    <PackageReference Include="AvioBrain.SettingsClient" Version="1.2.32306.1" />
+    <PackageReference Include="AvioBrain.UserLoginInterface" Version="1.3.32309.1" />
+    <PackageReference Include="AvioBrain.UserLoginFaker" Version="1.3.32309.1" />
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.configuration" />
     <Reference Include="System.Data.Linq" />
@@ -100,14 +77,10 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\ABAPIHFSampleModel\ABAPIHFSampleModel.csproj" />
+    <ProjectReference Include="..\ABAPIHFSampleModel\ABAPIHFSampleModel2.csproj" />
     <ProjectReference Include="..\ABAPIHFSampleWebAPI\ABAPIHFSampleWebAPI.csproj" />
     <ProjectReference Include="..\ABAPIHF\ABAPIHF.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="..\packages\Ext\ABUserLoginFaker\ABUserLoginFaker.dll">
-      <Link>ABUserLoginFaker.dll</Link>
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
   </ItemGroup>
 </Project>

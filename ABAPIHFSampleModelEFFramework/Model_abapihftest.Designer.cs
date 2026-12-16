@@ -1,4 +1,4 @@
-﻿// T4 code generation is enabled for model 'd:\Projects AvioBrain\Software\VS\ABAPIHF\ABAPIHF\ABAPIHFSampleModel\Entity\Model_abapihftest.edmx'. 
+﻿// T4 code generation is enabled for model 'D:\Projects AvioBrain\Software\VSSDK\ABAPIHF\ABAPIHF\ABAPIHFSampleModelEFFramework\Model_abapihftest.edmx'. 
 // To enable legacy code generation, change the value of the 'Code Generation Strategy' designer
 // property to 'Legacy ObjectContext'. This property is available in the Properties Window when the model
 // is open in the designer.

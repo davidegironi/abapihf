@@ -35,8 +35,8 @@ namespace AB.APIHFSample.WebAPI.Test
             Directory.SetCurrentDirectory(TestContext.CurrentContext.TestDirectory);
 
             //initialize mini models
-            _modelminiUGP = new ABModelMiniUGP(ConfigurationManager.AppSettings["permissionsConnectionString"]);
-            _modelminiSettings = new ABModelMiniSettings(ConfigurationManager.AppSettings["settingsConnectionString"]);
+            _modelminiUGP = new ABModelMiniUGP();
+            _modelminiSettings = new ABModelMiniSettings();
 
             //initialize logger mongo for test
             string loggerAccessConnectionString = ConfigurationManager.ConnectionStrings["loggerAccessConnectionString"].ConnectionString;

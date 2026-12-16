@@ -13,10 +13,10 @@ namespace AB.APIHFSample.Model.Entity
     using System.Data.Entity;
     using System.Data.Entity.Infrastructure;
     
-    public partial class abapihftestEntities : DbContext
+    public partial class abapihftestContext : DbContext
     {
-        public abapihftestEntities()
-            : base("name=abapihftestEntities")
+        public abapihftestContext()
+            : base("name=abapihftestContext")
         {
         }
     
