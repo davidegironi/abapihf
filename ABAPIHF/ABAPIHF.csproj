@@ -40,6 +40,13 @@
       <PackagePath>
       </PackagePath>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Config.log4net">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="AvioBrain.DataConcurrencyHelper" Version="1.2.32306.1" />
     <PackageReference Include="AvioBrain.DataLoggedModel" Version="1.2.32305.1" />
     <PackageReference Include="AvioBrain.DataModel" Version="1.2.32305.1" />
@@ -87,6 +94,8 @@
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
     <PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="6.1.2" />
     <PackageReference Include="Unity" Version="5.11.10" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Configuration" />
     <Reference Include="System.Web" />
@@ -99,16 +108,6 @@
     <Compile Remove="ABAPIInjectors\ABAPIUnityResolver.cs" />
     <Compile Remove="ABAPIReponders\ABAPIHttpNotFoundAwareControllerActionSelector.cs" />
     <Compile Remove="ABAPIReponders\ABAPIHttpNotFoundAwareDefaultHttpControllerSelector.cs" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Config.log4net">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
-  <ItemGroup Condition="'$(TargetFramework)' == 'netcoreapp3.1' or '$(TargetFramework)' == 'net8.0'">
-    <None Include="Config.log4net.core">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ABAPIHFModelMongo\ABAPIHFModelMongo.csproj" />

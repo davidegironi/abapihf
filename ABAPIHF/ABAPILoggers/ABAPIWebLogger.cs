@@ -20,7 +20,7 @@ namespace AB.API.HF
     public class ABAPIWebLogger
     {
         // Log4Net configuration filename
-        public const string Log4netConfigurationFilename = "Config.log4net.core";
+        public const string Log4netConfigurationFilename = "Config.log4net";
 
         // Log4Net
         public log4net.ILog LoggerAccess { get; set; }

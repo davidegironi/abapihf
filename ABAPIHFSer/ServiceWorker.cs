@@ -13,7 +13,11 @@ using System.Linq;
 
 namespace AB.API.HF.Service
 {
+#if NETFRAMEWORK
     public class ServiceWorker
+#else
+    public class ServiceWorker : AB.Service.ABServiceBase
+#endif
     {
         private log4net.ILog log = null;
 
@@ -49,6 +53,10 @@ namespace AB.API.HF.Service
             log4netMongoDbPurgeCronTab = ConfigurationManager.AppSettings["log4netMongoDbPurgeCronTab"];
             log4netMongoDbPurgeConnections = ConfigurationManager.AppSettings["log4netMongoDbPurgeConnections"].Split('|').Where(r => !String.IsNullOrEmpty(r)).ToArray();
             log4netMongoDbPurgeDayback = Convert.ToInt16(ConfigurationManager.AppSettings["log4netMongoDbPurgeDayback"]);
+
+#if !NETFRAMEWORK
+            ServiceManager = new AB.Service.ABServiceManager(60, Do);
+#endif
         }
 
         public void Do()

@@ -7,7 +7,9 @@
 
 using MongoDB.Bson;
 using MongoDB.Driver;
+#if NETFRAMEWORK
 using MongoDB.Driver.Builders;
+#endif
 using System;
 
 namespace AB.API.HF.Service
@@ -17,7 +19,11 @@ namespace AB.API.HF.Service
         /// <summary>
         /// Mongo collection for the usercache
         /// </summary>
+#if NETFRAMEWORK
         private MongoCollection<BsonDocument> _logcollection = null;
+#else
+        private IMongoCollection<BsonDocument> _logcollection = null;
+#endif
 
         /// <summary>
         /// Back days to purge
@@ -31,9 +37,15 @@ namespace AB.API.HF.Service
 
             try
             {
+#if NETFRAMEWORK
                 MongoServer loggersql_server = (new MongoClient(connectionString)).GetServer();
                 MongoDatabase loggersql_database = loggersql_server.GetDatabase(MongoUrl.Create(connectionString).DatabaseName);
                 _logcollection = loggersql_database.GetCollection<BsonDocument>(collectionName);
+#else
+                MongoUrl mongoUrl = MongoUrl.Create(connectionString);
+                MongoClient client = new MongoClient(connectionString);
+                _logcollection = client.GetDatabase(mongoUrl.DatabaseName).GetCollection<BsonDocument>(collectionName);
+#endif
             }
             catch { }
         }
@@ -52,9 +64,13 @@ namespace AB.API.HF.Service
             try
             {
                 //purge old cache document
+#if NETFRAMEWORK
                 _logcollection.Remove(Query.And(
                     Query.LT("timestamp", DateTime.UtcNow.AddDays(-_purgeDaysBack))
                     ));
+#else
+                _logcollection.DeleteMany(Builders<BsonDocument>.Filter.Lt("timestamp", DateTime.UtcNow.AddDays(-_purgeDaysBack)));
+#endif
                 ret = true;
             }
             catch { }
