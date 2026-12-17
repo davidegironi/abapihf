@@ -23,6 +23,12 @@ namespace AB.APIHFSample.Model
 
             foreach (table1 item in items)
             {
+                if (String.IsNullOrEmpty(item.dttext))
+                {
+                    ret = false;
+                    errors = errors.Concat(new string[] { "dttext can not be empty" }).ToArray();
+                }
+
                 if (String.IsNullOrEmpty(item.dtvarchar))
                 {
                     ret = false;

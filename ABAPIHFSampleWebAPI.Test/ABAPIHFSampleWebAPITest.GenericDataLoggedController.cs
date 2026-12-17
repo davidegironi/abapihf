@@ -1,5 +1,9 @@
 ﻿using AB.API.HF;
+#if NETFRAMEWORK
 using AB.APIHFSample.Model.Entity;
+#else
+using AB.APIHFSample.Model.Entity.Models;
+#endif
 using AB.APIHFSample.WebAPI.Controllers;
 using AB.Logger.Objects;
 using MongoDB.Bson;
@@ -7,7 +11,7 @@ using NUnit.Framework;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
-using System.Web.Script.Serialization;
+using Newtonsoft.Json;
 
 namespace AB.APIHFSample.WebAPI.Test
 {
@@ -86,14 +90,13 @@ namespace AB.APIHFSample.WebAPI.Test
                 item = new table2()
                 {
                     id1 = 1,
-                    id2 = 2,
                     value = "test"
                 }
             });
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
 
             _APIHFSampleLoggedModel.Table3.Remove(_APIHFSampleLoggedModel.Table3.List(r => r.dtvarchar == "testx1").ToArray());
-            _APIHFSampleLoggedModel.Table2.Remove(_APIHFSampleLoggedModel.Table2.List(r => r.id1 == 1 && r.id2 == 2).ToArray());
+            _APIHFSampleLoggedModel.Table2.Remove(_APIHFSampleLoggedModel.Table2.List(r => r.id1 == 1).ToArray());
         }
 
         [Test]
@@ -141,7 +144,7 @@ namespace AB.APIHFSample.WebAPI.Test
             LoggerSQL[] loggersql = _APIHFSampleLoggedModel.Table3.GetLogs(table3test).ToArray();
             LoggerSQL[] loggersqlget = MongoDB.Bson.Serialization.BsonSerializer.Deserialize<GenericDataControllerRequestResponse<table3>.PostGetLogsResponse>(BsonDocument.Parse(response.Content.ReadAsStringAsync().Result)).loggersql;
 
-            Assert.That(new JavaScriptSerializer().Serialize(loggersqlget), Is.EqualTo(new JavaScriptSerializer().Serialize(loggersql)));
+            Assert.That(JsonConvert.SerializeObject(loggersqlget), Is.EqualTo(JsonConvert.SerializeObject(loggersql)));
 
             _APIHFSampleLoggedModel.Table3.Remove(_APIHFSampleLoggedModel.Table3.List(r => r.dtvarchar == "testx1").ToArray());
         }

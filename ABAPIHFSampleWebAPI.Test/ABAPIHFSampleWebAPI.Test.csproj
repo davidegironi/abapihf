@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk;Microsoft.NET.Sdk.Publish">
   <PropertyGroup>
-    <TargetFrameworks>net472</TargetFrameworks>
+    <TargetFrameworks>net472;netcoreapp3.1;net8.0</TargetFrameworks>
     <RootNamespace>AB.APIHFSample.WebAPI.Test</RootNamespace>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <Version>1.1.30307.0</Version>
@@ -8,6 +8,10 @@
     <FileVersion>1.1.30307.0</FileVersion>
     <AssemblyTitle>ABAPIHFSampleWebAPI.Test</AssemblyTitle>
     <Product>ABAPIHFSampleWebAPI.Test</Product>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net472'">
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
   </PropertyGroup>
   <ItemGroup>
     <None Update="App.Debug.config">
@@ -26,10 +30,27 @@
     </ItemGroup>
     <TransformXml Source="App.config" Destination="$(IntermediateOutputPath)$(TargetFileName).config" Transform="App.$(Configuration).config" />
   </Target>
+  <Target Name="CopyTestHostConfiguration" AfterTargets="CopyFilesToOutputDirectory" Condition="'$(TargetFramework)' != 'net472' and Exists('$(IntermediateOutputPath)$(TargetFileName).config')">
+    <Copy SourceFiles="$(IntermediateOutputPath)$(TargetFileName).config" DestinationFiles="$(OutDir)testhost.dll.config" />
+  </Target>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+    <PackageReference Include="NUnit" Version="4.3.2" />
+    <PackageReference Include="mongocsharpdriver" Version="2.30.0" />
+    <Reference Include="System.Configuration" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'netcoreapp3.1'">
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="MongoDB.Driver" Version="2.30.0" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="8.0.1" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
+    <PackageReference Include="NUnit" Version="4.3.2" />
+    <PackageReference Include="MongoDB.Driver" Version="3.12.0" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="8.0.1" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="CommonServiceLocator" Version="2.0.7" />
     <PackageReference Include="EntityFramework" Version="6.5.2" />
-    <PackageReference Include="log4mongo-net" Version="0.10.0" />
     <PackageReference Include="log4net" Version="3.6.0" />
     <PackageReference Include="Microsoft.AspNet.Mvc" Version="5.2.7" />
     <PackageReference Include="Microsoft.AspNet.Razor" Version="3.2.7" />
@@ -38,17 +59,13 @@
     <PackageReference Include="Microsoft.AspNet.WebApi.WebHost" Version="5.2.7" />
     <PackageReference Include="Microsoft.AspNet.WebPages" Version="3.2.7" />
     <PackageReference Include="Microsoft.Web.Infrastructure" Version="1.0.0.0" />
-    <PackageReference Include="mongocsharpdriver" Version="2.30.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-    <PackageReference Include="NUnit" Version="3.13.1" />
-    <PackageReference Include="NUnit3TestAdapter" Version="6.4.0">
+    <PackageReference Include="NUnit3TestAdapter" Version="4.5.0">
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="6.1.2" />
     <PackageReference Include="Unity" Version="5.11.10" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="16.0.1" />
-    <PackageReference Include="MSTest.TestAdapter" Version="4.5.3" />
-    <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="AvioBrain.DataConcurrencyHelper" Version="1.2.32306.1" />
@@ -58,14 +75,14 @@
     <PackageReference Include="AvioBrain.LoggerEvents" Version="1.2.32305.3" />
     <PackageReference Include="AvioBrain.LoggerSQL" Version="1.2.32305.3" />
     <PackageReference Include="AvioBrain.LoggerSQLEntity" Version="1.2.32305.3" />
-    <PackageReference Include="AvioBrain.ModelMiniSettings" Version="1.1.32306.2" />
-    <PackageReference Include="AvioBrain.ModelMiniUGP" Version="1.1.32306.2" />
+    <PackageReference Include="AvioBrain.PermissionsModel" Version="1.3.32414.1" />
+    <PackageReference Include="AvioBrain.SettingsModel" Version="1.2.32415" />
+    <PackageReference Include="AvioBrain.UsersGroupsModel" Version="1.3.32325.1" />
     <PackageReference Include="AvioBrain.PermissionsClient" Version="1.3.32306.1" />
     <PackageReference Include="AvioBrain.SettingsClient" Version="1.2.32306.1" />
     <PackageReference Include="AvioBrain.UserLoginInterface" Version="1.3.32309.1" />
     <PackageReference Include="AvioBrain.UserLoginFaker" Version="1.3.32309.1" />
     <Reference Include="System.ComponentModel.DataAnnotations" />
-    <Reference Include="System.configuration" />
     <Reference Include="System.Data.Linq" />
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Web" />
@@ -77,10 +94,9 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\ABAPIHFSampleModel\ABAPIHFSampleModel2.csproj" />
+    <ProjectReference Include="..\ABAPIHFSampleModel\ABAPIHFSampleModel.csproj" />
     <ProjectReference Include="..\ABAPIHFSampleWebAPI\ABAPIHFSampleWebAPI.csproj" />
+    <ProjectReference Include="..\ABAPIHFSampleWebAPI.ABUserLogin\ABAPIHFSampleWebAPI.ABUserLogin.csproj" />
     <ProjectReference Include="..\ABAPIHF\ABAPIHF.csproj" />
-  </ItemGroup>
-  <ItemGroup>
   </ItemGroup>
 </Project>

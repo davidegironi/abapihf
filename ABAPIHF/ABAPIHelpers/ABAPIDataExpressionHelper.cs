@@ -12,6 +12,13 @@ using System.CodeDom.Compiler;
 using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Reflection;
+#if !NETFRAMEWORK
+using System.IO;
+using System.Runtime.Loader;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Emit;
+#endif
 
 namespace AB.API.HF.ABAPIHelpers
 {
@@ -26,28 +33,6 @@ namespace AB.API.HF.ABAPIHelpers
         public static Expression<Func<T, bool>> EvalExpression<T>(string expression)
             where T : class
         {
-            CSharpCodeProvider cSharpCodeProvider = new CSharpCodeProvider();
-            CompilerParameters compilerParameters = new CompilerParameters();
-
-            //Load all assemblies
-            List<string> loadedAssemblies = new List<string>();
-            foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
-            {
-                try
-                {
-                    if (!loadedAssemblies.Contains(assembly.GetName().Name))
-                    {
-                        loadedAssemblies.Add(assembly.GetName().Name);
-                        compilerParameters.ReferencedAssemblies.Add(assembly.Location);
-                    }
-                }
-                catch
-                { }
-            }
-
-            compilerParameters.CompilerOptions = "/t:library";
-            compilerParameters.GenerateInMemory = true;
-
             string command = @"
 using System;
 using System.Linq.Expressions;
@@ -63,10 +48,10 @@ namespace ExpressionCodeEvaler
     }
 }";
 
-            CompilerResults compilerResults = cSharpCodeProvider.CompileAssemblyFromSource(compilerParameters, command);
-            if (compilerResults.Errors.Count > 0)
+            Assembly compiledAssembly = CompileAssembly(command);
+            if (compiledAssembly == null)
                 return null;
-            object o = compilerResults.CompiledAssembly.CreateInstance("ExpressionCodeEvaler.ExpressionCodeEvaler");
+            object o = compiledAssembly.CreateInstance("ExpressionCodeEvaler.ExpressionCodeEvaler");
             Type t = o.GetType();
             MethodInfo methodInfo = t.GetMethod("EvalExpression");
 
@@ -86,28 +71,6 @@ namespace ExpressionCodeEvaler
             where T : class
             where M : class
         {
-            CSharpCodeProvider cSharpCodeProvider = new CSharpCodeProvider();
-            CompilerParameters compilerParameters = new CompilerParameters();
-
-            //Load all assemblies
-            List<string> loadedAssemblies = new List<string>();
-            foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
-            {
-                try
-                {
-                    if (!loadedAssemblies.Contains(assembly.GetName().Name))
-                    {
-                        loadedAssemblies.Add(assembly.GetName().Name);
-                        compilerParameters.ReferencedAssemblies.Add(assembly.Location);
-                    }
-                }
-                catch
-                { }
-            }
-
-            compilerParameters.CompilerOptions = "/t:library";
-            compilerParameters.GenerateInMemory = true;
-
             string command = @"
 using AB.Data.Model;
 namespace OrderCodeEvaler
@@ -151,15 +114,95 @@ namespace OrderCodeEvaler
 }
 ";
 
-            CompilerResults compilerResults = cSharpCodeProvider.CompileAssemblyFromSource(compilerParameters, command);
-            if (compilerResults.Errors.Count > 0)
+            Assembly compiledAssembly = CompileAssembly(command);
+            if (compiledAssembly == null)
                 return null;
-            object o = compilerResults.CompiledAssembly.CreateInstance("OrderCodeEvaler.OrderCodeEvaler");
+            object o = compiledAssembly.CreateInstance("OrderCodeEvaler.OrderCodeEvaler");
             Type t = o.GetType();
             object[] parameters = new object[] { dataRepository };
             MethodInfo methodInfo = t.GetMethod("EvalOrder");
             IGenericDataOrder<T> ret = (IGenericDataOrder<T>)methodInfo.Invoke(o, parameters);
             return ret;
+        }
+
+        /// <summary>
+        /// Compile an assembly from source code
+        /// </summary>
+        /// <param name="source"></param>
+        /// <returns></returns>
+        private static Assembly CompileAssembly(string source)
+        {
+#if NETFRAMEWORK
+            CSharpCodeProvider cSharpCodeProvider = new CSharpCodeProvider();
+            CompilerParameters compilerParameters = new CompilerParameters();
+
+            List<string> loadedAssemblies = new List<string>();
+            foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                try
+                {
+                    if (!loadedAssemblies.Contains(assembly.GetName().Name))
+                    {
+                        loadedAssemblies.Add(assembly.GetName().Name);
+                        compilerParameters.ReferencedAssemblies.Add(assembly.Location);
+                    }
+                }
+                catch
+                { }
+            }
+
+            compilerParameters.CompilerOptions = "/t:library";
+            compilerParameters.GenerateInMemory = true;
+            CompilerResults compilerResults = cSharpCodeProvider.CompileAssemblyFromSource(compilerParameters, source);
+            return compilerResults.Errors.Count == 0 ? compilerResults.CompiledAssembly : null;
+#else
+            List<MetadataReference> references = new List<MetadataReference>();
+            HashSet<string> loadedAssemblies = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            string trustedPlatformAssemblies = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string;
+            if (!String.IsNullOrEmpty(trustedPlatformAssemblies))
+            {
+                foreach (string assemblyLocation in trustedPlatformAssemblies.Split(Path.PathSeparator))
+                {
+                    try
+                    {
+                        if (loadedAssemblies.Add(Path.GetFullPath(assemblyLocation)))
+                            references.Add(MetadataReference.CreateFromFile(assemblyLocation));
+                    }
+                    catch
+                    { }
+                }
+            }
+
+            foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                try
+                {
+                    string assemblyLocation = assembly.Location;
+                    if (!String.IsNullOrEmpty(assemblyLocation) && loadedAssemblies.Add(Path.GetFullPath(assemblyLocation)))
+                    {
+                        references.Add(MetadataReference.CreateFromFile(assemblyLocation));
+                    }
+                }
+                catch
+                { }
+            }
+
+            CSharpCompilation compilation = CSharpCompilation.Create(
+                "ExpressionCodeEvaler" + Guid.NewGuid().ToString("N"),
+                new[] { CSharpSyntaxTree.ParseText(source) },
+                references,
+                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
+            using (MemoryStream assemblyStream = new MemoryStream())
+            {
+                EmitResult result = compilation.Emit(assemblyStream);
+                if (!result.Success)
+                    return null;
+
+                assemblyStream.Position = 0;
+                return AssemblyLoadContext.Default.LoadFromStream(assemblyStream);
+            }
+#endif
         }
     }
 }

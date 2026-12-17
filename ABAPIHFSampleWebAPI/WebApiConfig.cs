@@ -1,38 +1,35 @@
 ﻿using AB.API.HF;
 using AB.APIHFSample.Model;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
 using System.Reflection;
-using System.Web.Http;
 
 namespace AB.APIHFSample.WebAPI
 {
     public static class WebApiConfig
     {
-        public static void Register(HttpConfiguration config)
+        public static void RegisterServices(IServiceCollection services)
         {
-#if DEBUG
-            //reload the app config on DEBUG
-            ABAPIAppConfig.Change("bin\\Web.config");
-#endif
-
-            //Register services
-            ABAPIWebApiConfig.RegisterServices(config, Convert.ToBoolean(ConfigurationManager.AppSettings["isWebLoggerAccessEnabled"].ToString()), Convert.ToBoolean(ConfigurationManager.AppSettings["isWebLoggerExceptionsEnabled"].ToString()));
-
             //Check license
             bool checkLicense = false;
             if (checkLicense)
                 ABAPILicenseCheck.Check();
+
+            bool isLoggerSQLEnabled = Convert.ToBoolean(ConfigurationManager.AppSettings["isLoggerSQLEnabled"]);
+            string loggerSQLConnectionString = ConfigurationManager.AppSettings["loggerSQLConnectionString"];
 
             //Injected Objects
             IDictionary<string, object> injObjects = new Dictionary<string, object>()
             {
                  { typeof(ABAPIHFSampleModel).Name, new ABAPIHFSampleModel(
                        true,
-                       true,
-                       ConfigurationManager.AppSettings["loggerSQLConnectionString"].ToString(),
+                       isLoggerSQLEnabled,
+                       loggerSQLConnectionString,
                        null,
                        Assembly.GetExecutingAssembly().GetName().Name,
                        null,
@@ -40,8 +37,8 @@ namespace AB.APIHFSample.WebAPI
                        true) },
                  { typeof(ABAPIHFSampleLoggedModel).Name, new ABAPIHFSampleLoggedModel(
                        true,
-                       true,
-                       ConfigurationManager.AppSettings["loggerSQLConnectionString"].ToString(),
+                       isLoggerSQLEnabled,
+                       loggerSQLConnectionString,
                        null,
                        Assembly.GetExecutingAssembly().GetName().Name,
                        null,
@@ -60,7 +57,7 @@ namespace AB.APIHFSample.WebAPI
                 IsSettingsEnabled = Convert.ToBoolean(ConfigurationManager.AppSettings["isSettingsEnabled"].ToString()),
                 IsConcurrencyHelperEnabled = Convert.ToBoolean(ConfigurationManager.AppSettings["isConcurrencyHelperEnabled"].ToString()),
                 IsLoggerEventsEnabled = Convert.ToBoolean(ConfigurationManager.AppSettings["isLoggerEventsEnabled"].ToString()),
-                IsLoggerSQLEnabled = Convert.ToBoolean(ConfigurationManager.AppSettings["isLoggerSQLEnabled"].ToString()),
+                IsLoggerSQLEnabled = isLoggerSQLEnabled,
                 TokenSecret = ConfigurationManager.AppSettings["tokenSecret"].ToString(),
                 TokenAudience = ConfigurationManager.AppSettings["tokenAudience"].ToString(),
                 TokenExpiresdaysString = ConfigurationManager.AppSettings["tokenExpiresdays"].ToString(),
@@ -71,17 +68,29 @@ namespace AB.APIHFSample.WebAPI
                 SettingsConnectionString = ConfigurationManager.AppSettings["settingsConnectionString"].ToString(),
                 ConcurrencyHelperConnectionString = ConfigurationManager.AppSettings["concurrencyHelperConnectionString"].ToString(),
                 LoggerEventsConnectionString = ConfigurationManager.AppSettings["loggerEventsConnectionString"].ToString(),
-                LoggerSQLConnectionString = ConfigurationManager.AppSettings["loggerSQLConnectionString"].ToString(),
+                LoggerSQLConnectionString = loggerSQLConnectionString,
                 UserLoginPath = ConfigurationManager.AppSettings["userLoginPath"].ToString(),
                 UserLoginArgs = ConfigurationManager.AppSettings.AllKeys.Where(key => key.StartsWith("userLoginArgs")).Select(key => ConfigurationManager.AppSettings[key]).ToArray(),
                 InjObjects = injObjects
             };
 
-            //Depedency injector
-            ABAPIWebApiConfig.Inject(config, apiInjectorConfig);
+            ABAPIWebApiConfig.RegisterServices(services, apiInjectorConfig,
+                apiInjectorConfig.IsWebLoggerAccessEnabled, apiInjectorConfig.IsWebLoggerExceptionsEnabled);
+        }
 
-            //Map routes
-            ABAPIWebApiConfig.MapRoutes(config, "api");
+        public static void Configure(IApplicationBuilder app)
+        {
+#if NET472
+            app.UseMvc(routes =>
+            {
+                routes.MapRoute("DataActions", "api/{controller}/{action}");
+                routes.MapRoute("DefaultApi", "api/{controller}/{id?}");
+                routes.MapRoute("NotFound", "{*path}", new { controller = "ABAPINotFound", action = "NotFound" });
+            });
+#else
+            app.UseRouting();
+            app.UseEndpoints(endpoints => ABAPIWebApiConfig.MapRoutes(endpoints, "api"));
+#endif
         }
 
         /// <summary>

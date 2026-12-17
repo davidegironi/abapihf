@@ -6,11 +6,10 @@
 #endregion
 
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
-using System.Web;
-using System.Web.Http;
-using System.Web.Http.Hosting;
+using Microsoft.AspNetCore.Http.Extensions;
 
 namespace AB.API.HF
 {
@@ -35,25 +34,23 @@ namespace AB.API.HF
         /// <returns></returns>
         public static HttpRequestMessage BuildHttpRequestMessage()
         {
-            HttpRequestMessage request = new HttpRequestMessage();
+            var request = new HttpRequestMessage();
+            var context = ABAPIWebApiConfig.HttpContextAccessor?.HttpContext;
 
-            if (HttpContext.Current != null)
+            if (context != null)
             {
                 try
                 {
-                    HttpRequestHeaders headers = new HttpClient().DefaultRequestHeaders;
-                    request.RequestUri = HttpContext.Current.Request.Url;
-                    request.Method = new HttpMethod(HttpContext.Current.Request.HttpMethod);
+                    request.RequestUri = new System.Uri(context.Request.GetDisplayUrl());
+                    request.Method = new HttpMethod(context.Request.Method);
+                    foreach (var header in context.Request.Headers)
+                        request.Headers.TryAddWithoutValidation(header.Key, header.Value.ToArray());
                 }
                 catch
                 {
                     request = new HttpRequestMessage();
                 }
             }
-            else
-                request = new HttpRequestMessage();
-
-            request.Properties.Add(HttpPropertyKeys.HttpConfigurationKey, new HttpConfiguration());
 
             return request;
         }

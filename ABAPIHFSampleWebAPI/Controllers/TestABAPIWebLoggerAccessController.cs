@@ -1,6 +1,6 @@
 ﻿using AB.API.HF;
 using System.Net.Http;
-using System.Web.Http;
+using Microsoft.AspNetCore.Mvc;
 
 namespace AB.APIHFSample.WebAPI.Controllers
 {

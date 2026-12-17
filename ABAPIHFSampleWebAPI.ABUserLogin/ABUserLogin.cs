@@ -6,7 +6,11 @@
 #endregion
 
 using System.Linq;
+#if NETFRAMEWORK
 using System.Web.Script.Serialization;
+#else
+using System.Text.Json;
+#endif
 
 namespace AB.UserLogin
 {
@@ -56,7 +60,7 @@ namespace AB.UserLogin
             LoginParams loginParams = null;
             try
             {
-                loginParams = new JavaScriptSerializer().Deserialize<LoginParams>(request);
+                loginParams = Deserialize<LoginParams>(request);
             }
             catch
             {
@@ -66,7 +70,7 @@ namespace AB.UserLogin
 
             if (loginParams.username == TestUsername && loginParams.password == TestPassword)
             {
-                Id = -1;
+                Id = 1;
                 Username = TestUsername;
                 Displayname = TestUsername;
                 LogUsername = TestUsername;
@@ -130,7 +134,7 @@ namespace AB.UserLogin
             SignUpParams signUpParams = null;
             try
             {
-                signUpParams = new JavaScriptSerializer().Deserialize<SignUpParams>(request);
+                signUpParams = Deserialize<SignUpParams>(request);
             }
             catch
             {
@@ -166,7 +170,7 @@ namespace AB.UserLogin
             SignOutParams signOutParams = null;
             try
             {
-                signOutParams = new JavaScriptSerializer().Deserialize<SignOutParams>(request);
+                signOutParams = Deserialize<SignOutParams>(request);
             }
             catch
             {
@@ -192,7 +196,7 @@ namespace AB.UserLogin
             ChangeParameterParams changeParameterParams = null;
             try
             {
-                changeParameterParams = new JavaScriptSerializer().Deserialize<ChangeParameterParams>(request);
+                changeParameterParams = Deserialize<ChangeParameterParams>(request);
             }
             catch
             { }
@@ -217,7 +221,7 @@ namespace AB.UserLogin
             ChangeParameterParams changeParameterParams = null;
             try
             {
-                changeParameterParams = new JavaScriptSerializer().Deserialize<ChangeParameterParams>(request);
+                changeParameterParams = Deserialize<ChangeParameterParams>(request);
             }
             catch
             {
@@ -246,7 +250,7 @@ namespace AB.UserLogin
             RestoreParameterParams restoreParameterParams = null;
             try
             {
-                restoreParameterParams = new JavaScriptSerializer().Deserialize<RestoreParameterParams>(request);
+                restoreParameterParams = Deserialize<RestoreParameterParams>(request);
             }
             catch
             { }
@@ -270,7 +274,7 @@ namespace AB.UserLogin
             RestoreParameterParams restoreParameterParams = null;
             try
             {
-                restoreParameterParams = new JavaScriptSerializer().Deserialize<RestoreParameterParams>(request);
+                restoreParameterParams = Deserialize<RestoreParameterParams>(request);
             }
             catch
             {
@@ -309,8 +313,8 @@ namespace AB.UserLogin
         /// </summary>
         public class LoginParams
         {
-            public string username = "";
-            public string password = "";
+            public string username { get; set; } = "";
+            public string password { get; set; } = "";
         }
 
         /// <summary>
@@ -318,8 +322,8 @@ namespace AB.UserLogin
         /// </summary>
         public class ChangeParameterParams
         {
-            public string parameterKey = "";
-            public string password = "";
+            public string parameterKey { get; set; } = "";
+            public string password { get; set; } = "";
         }
 
         /// <summary>
@@ -327,8 +331,8 @@ namespace AB.UserLogin
         /// </summary>
         public class RestoreParameterParams
         {
-            public string parameterKey = "";
-            public string password = "";
+            public string parameterKey { get; set; } = "";
+            public string password { get; set; } = "";
         }
 
         /// <summary>
@@ -336,8 +340,8 @@ namespace AB.UserLogin
         /// </summary>
         public class SignUpParams
         {
-            public string username = "";
-            public string password = "";
+            public string username { get; set; } = "";
+            public string password { get; set; } = "";
         }
 
         /// <summary>
@@ -345,12 +349,21 @@ namespace AB.UserLogin
         /// </summary>
         public class SignOutParams
         {
-            public string username = "";
-            public string password = "";
+            public string username { get; set; } = "";
+            public string password { get; set; } = "";
         }
 
         public const string TestUsername = "testuser";
         public const string TestPassword = "123456";
+
+        private static T DeserializeRequest<T>(string request)
+        {
+#if NETFRAMEWORK
+            return new JavaScriptSerializer().Deserialize<T>(request);
+#else
+            return System.Text.Json.JsonSerializer.Deserialize<T>(request);
+#endif
+        }
 
         /// <summary>
         /// Userlogin costructor
@@ -372,6 +385,15 @@ namespace AB.UserLogin
             IsLogin = false;
 
             return true;
+        }
+
+        private static T Deserialize<T>(string request)
+        {
+#if NETFRAMEWORK
+            return new JavaScriptSerializer().Deserialize<T>(request);
+#else
+            return JsonSerializer.Deserialize<T>(request, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+#endif
         }
     }
 

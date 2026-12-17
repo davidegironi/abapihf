@@ -9,7 +9,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
-using System.Net.Http.Headers;
 
 namespace AB.API.HF
 {
@@ -66,9 +65,19 @@ namespace AB.API.HF
         /// <returns></returns>
         public static string GetCookie(this HttpRequestMessage request, string cookieName)
         {
-            CookieHeaderValue cookie = request.Headers.GetCookies(cookieName).FirstOrDefault();
-            if (cookie != null)
-                return cookie[cookieName].Value;
+            IEnumerable<string> cookieHeaders;
+            if (!request.Headers.TryGetValues("Cookie", out cookieHeaders))
+                return null;
+
+            foreach (string cookieHeader in cookieHeaders)
+            {
+                foreach (string cookie in cookieHeader.Split(';'))
+                {
+                    string[] parts = cookie.Trim().Split(new[] { '=' }, 2);
+                    if (parts.Length == 2 && String.Equals(parts[0], cookieName, StringComparison.Ordinal))
+                        return Uri.UnescapeDataString(parts[1]);
+                }
+            }
 
             return null;
         }

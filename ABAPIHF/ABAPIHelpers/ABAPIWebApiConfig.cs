@@ -6,87 +6,95 @@
 #endregion
 
 using System;
-using System.Web.Http;
-using System.Web.Http.Controllers;
-using System.Web.Http.Dispatcher;
-using System.Web.Http.ExceptionHandling;
-using Unity;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace AB.API.HF
 {
     public class ABAPIWebApiConfig
     {
+        public static IHttpContextAccessor HttpContextAccessor { get; private set; }
+
         /// <summary>
         /// Register Services
         /// Call this as the first line in your register method
         /// </summary>
-        /// <param name="config"></param>
+        /// <param name="services"></param>
+        /// <param name="injectorConfig"></param>
         /// <param name="isWebLoggerAccessEnabled"></param>
         /// <param name="isWebLoggerExceptionsEnabled"></param>
-        public static void RegisterServices(HttpConfiguration config, bool isWebLoggerAccessEnabled, bool isWebLoggerExceptionsEnabled)
+        public static IMvcBuilder RegisterServices(IServiceCollection services, ABAPIControllerInjector.Config injectorConfig, bool isWebLoggerAccessEnabled, bool isWebLoggerExceptionsEnabled)
         {
-            //register the exception handler
-            config.Services.Replace(typeof(IExceptionHandler), new ABAPIExceptionHandler(isWebLoggerExceptionsEnabled));
+            RegisterHttpContextAccessor(services);
+            services.AddSingleton<IABAPIControllerInjector>(_ => ABAPIControllerInjector.BuildFromConfig(injectorConfig));
 
-            //register the logger access filter
-            if (isWebLoggerAccessEnabled)
-                config.Filters.Add(new ABAPIAccessLogger());
+            IMvcBuilder mvcBuilder = services.AddMvc(options =>
+            {
+                options.ModelBinderProviders.Insert(0, new ABAPIHttpRequestMessageModelBinderProvider());
+                options.OutputFormatters.Insert(0, new ABAPIHttpResponseMessageOutputFormatter());
+                if (isWebLoggerAccessEnabled)
+                    options.Filters.Add(new ABAPIAccessLogger());
+                if (isWebLoggerExceptionsEnabled)
+                    options.Filters.Add(new ABAPIExceptionHandler(isWebLoggerExceptionsEnabled));
+            });
 
-            //register not found responders
-            config.Services.Replace(typeof(IHttpControllerSelector), new ABAPIHttpNotFoundAwareDefaultHttpControllerSelector(config));
-            config.Services.Replace(typeof(IHttpActionSelector), new ABAPIHttpNotFoundAwareControllerActionSelector());
+            return mvcBuilder.AddApplicationPart(typeof(ABAPIWebApiConfig).Assembly);
         }
 
         /// <summary>
         /// Main injector
         /// </summary>
-        /// <param name="container"></param>
-        /// <param name="config"></param>
+        /// <param name="services"></param>
         /// <param name="apiInjectorConfig"></param>
-        public static void Inject(UnityContainer container, HttpConfiguration config, ABAPIControllerInjector.Config apiInjectorConfig)
+        public static IServiceCollection Inject(IServiceCollection services, ABAPIControllerInjector.Config apiInjectorConfig)
         {
-            ABAPIInjectorInitializer.RegisterTypes(container, apiInjectorConfig);
-            config.DependencyResolver = new ABAPIUnityResolver(container);
+            RegisterHttpContextAccessor(services);
+            services.AddSingleton<IABAPIControllerInjector>(_ => ABAPIControllerInjector.BuildFromConfig(apiInjectorConfig));
+            return services;
+        }
+
+        private static void RegisterHttpContextAccessor(IServiceCollection services)
+        {
+            HttpContextAccessor = new HttpContextAccessor();
+            services.AddSingleton<IHttpContextAccessor>(HttpContextAccessor);
         }
 
         /// <summary>
         /// Main injector
         /// </summary>
-        /// <param name="config"></param>
+        /// <param name="services"></param>
         /// <param name="apiInjectorConfig"></param>
-        public static void Inject(HttpConfiguration config, ABAPIControllerInjector.Config apiInjectorConfig)
+        public static IServiceCollection Inject(ABAPIControllerInjector.Config apiInjectorConfig, IServiceCollection services)
         {
-            UnityContainer container = new UnityContainer();
-            Inject(container, config, apiInjectorConfig);
+            return Inject(services, apiInjectorConfig);
         }
 
         /// <summary>
-        /// Map api routes
+        /// Map API routes using ASP.NET Core endpoint routing.
         /// </summary>
-        /// <param name="config"></param>
+        /// <param name="endpoints"></param>
         /// <param name="baseUri"></param>
-        public static void MapRoutes(HttpConfiguration config, string baseUri)
+#if !NET472
+        public static IEndpointRouteBuilder MapRoutes(IEndpointRouteBuilder endpoints, string baseUri)
         {
-            config.MapHttpAttributeRoutes();
+            string prefix = String.IsNullOrWhiteSpace(baseUri) ? String.Empty : baseUri.Trim('/');
+            string routePrefix = String.IsNullOrEmpty(prefix) ? String.Empty : prefix + "/";
 
-            config.Routes.MapHttpRoute(
+            endpoints.MapControllers();
+            endpoints.MapControllerRoute(
                 name: "DataActions",
-                routeTemplate: (!String.IsNullOrEmpty(baseUri) ? baseUri + "/" : "") + "{controller}/{action}"
-            );
-
-            config.Routes.MapHttpRoute(
+                pattern: routePrefix + "{controller}/{action}");
+            endpoints.MapControllerRoute(
                 name: "DefaultApi",
-                routeTemplate: (!String.IsNullOrEmpty(baseUri) ? baseUri + "/" : "") + "{controller}/{id}",
-                defaults: new { id = RouteParameter.Optional }
-            );
+                pattern: routePrefix + "{controller}/{id?}");
+            endpoints.MapFallbackToController("{*path:nonfile}", "NotFound", "ABAPINotFound");
 
-            config.Routes.MapHttpRoute(
-                name: "NotFound",
-                routeTemplate: "{*uri}",
-                defaults: new { controller = "ABNotFound", action = "NotFound", httpMethod = "*" }
-            );
-
+            return endpoints;
         }
+#endif
 
     }
 }

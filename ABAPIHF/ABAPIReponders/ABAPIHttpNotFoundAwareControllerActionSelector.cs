@@ -7,8 +7,7 @@
 
 using AB.API.HF.Controllers;
 using System.Net;
-using System.Web.Http;
-using System.Web.Http.Controllers;
+using Microsoft.AspNetCore.Mvc;
 
 namespace AB.API.HF
 {

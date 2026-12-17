@@ -1,7 +1,8 @@
 ﻿using AB.API.HF;
 using AB.APIHFSample.Model;
-using AB.ModelMini.Settings;
-using AB.ModelMini.UGP;
+using AB.Permissions.Model;
+using AB.Settings.Model;
+using AB.UsersGroups.Model;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using NUnit.Framework;
@@ -19,11 +20,11 @@ namespace AB.APIHFSample.WebAPI.Test
     {
         private IABAPIControllerInjector _injector = null;
 
-        private MongoCollection<BsonDocument> _collection_logwebaccess = null;
-        private MongoCollection<BsonDocument> _collection_logweberrors = null;
-        private MongoCollection<BsonDocument> _collection_logwebexceptions = null;
-        private MongoCollection<BsonDocument> _collection_loggerevents = null;
-        private MongoCollection<BsonDocument> _collection_loggersql = null;
+        private IMongoCollection<BsonDocument> _collection_logwebaccess = null;
+        private IMongoCollection<BsonDocument> _collection_logweberrors = null;
+        private IMongoCollection<BsonDocument> _collection_logwebexceptions = null;
+        private IMongoCollection<BsonDocument> _collection_loggerevents = null;
+        private IMongoCollection<BsonDocument> _collection_loggersql = null;
 
         private ABAPIHFSampleModel _APIHFSampleModel = null;
         private ABAPIHFSampleLoggedModel _APIHFSampleLoggedModel = null;
@@ -34,48 +35,35 @@ namespace AB.APIHFSample.WebAPI.Test
         {
             Directory.SetCurrentDirectory(TestContext.CurrentContext.TestDirectory);
 
-            //initialize mini models
-            _modelminiUGP = new ABModelMiniUGP();
-            _modelminiSettings = new ABModelMiniSettings();
+            _modelPermissions = new ABPermissionsModel(false);
+            _modelSettings = new ABSettingsModel(false);
+            _modelUsersGroups = new ABUsersGroupsModel(false);
 
             //initialize logger mongo for test
             string loggerAccessConnectionString = ConfigurationManager.ConnectionStrings["loggerAccessConnectionString"].ConnectionString;
-            MongoDatabase logwebAccessDatabase = (new MongoClient(loggerAccessConnectionString)).GetServer().GetDatabase(MongoUrl.Create(loggerAccessConnectionString).DatabaseName);
+            IMongoDatabase logwebAccessDatabase = (new MongoClient(loggerAccessConnectionString)).GetDatabase(MongoUrl.Create(loggerAccessConnectionString).DatabaseName);
             _collection_logwebaccess = logwebAccessDatabase.GetCollection<BsonDocument>("log_webaccess");
             string loggerErrorsConnectionString = ConfigurationManager.ConnectionStrings["loggerErrorsConnectionString"].ConnectionString;
-            MongoDatabase logwebErrorsDatabase = (new MongoClient(loggerErrorsConnectionString)).GetServer().GetDatabase(MongoUrl.Create(loggerErrorsConnectionString).DatabaseName);
+            IMongoDatabase logwebErrorsDatabase = (new MongoClient(loggerErrorsConnectionString)).GetDatabase(MongoUrl.Create(loggerErrorsConnectionString).DatabaseName);
             _collection_logweberrors = logwebErrorsDatabase.GetCollection<BsonDocument>("log_weberrors");
             string loggerExceptionsConnectionString = ConfigurationManager.ConnectionStrings["loggerExceptionsConnectionString"].ConnectionString;
-            MongoDatabase logwebExceptionsDatabase = (new MongoClient(loggerExceptionsConnectionString)).GetServer().GetDatabase(MongoUrl.Create(loggerExceptionsConnectionString).DatabaseName);
+            IMongoDatabase logwebExceptionsDatabase = (new MongoClient(loggerExceptionsConnectionString)).GetDatabase(MongoUrl.Create(loggerExceptionsConnectionString).DatabaseName);
             _collection_logwebexceptions = logwebExceptionsDatabase.GetCollection<BsonDocument>("log_webexceptions");
             string loggerEventsConnectionString = ConfigurationManager.AppSettings["loggerEventsConnectionString"];
-            MongoDatabase loggerEventsDatabase = (new MongoClient(loggerEventsConnectionString)).GetServer().GetDatabase(MongoUrl.Create(loggerEventsConnectionString).DatabaseName);
-            _collection_loggerevents = logwebAccessDatabase.GetCollection<BsonDocument>("log_loggerevents");
+            IMongoDatabase loggerEventsDatabase = (new MongoClient(loggerEventsConnectionString)).GetDatabase(MongoUrl.Create(loggerEventsConnectionString).DatabaseName);
+            _collection_loggerevents = loggerEventsDatabase.GetCollection<BsonDocument>("log_loggerevents");
             string loggerSQLConnectionString = ConfigurationManager.AppSettings["loggerSQLConnectionString"];
-            MongoDatabase loggerSQLDatabase = (new MongoClient(loggerSQLConnectionString)).GetServer().GetDatabase(MongoUrl.Create(loggerSQLConnectionString).DatabaseName);
-            _collection_loggersql = logwebAccessDatabase.GetCollection<BsonDocument>("log_loggersql");
+            IMongoDatabase loggerSQLDatabase = (new MongoClient(loggerSQLConnectionString)).GetDatabase(MongoUrl.Create(loggerSQLConnectionString).DatabaseName);
+            _collection_loggersql = loggerSQLDatabase.GetCollection<BsonDocument>("log_loggersql");
 
             if (application == null)
             {
                 try
                 {
-#if DEBUG
-                    application = Assembly.LoadFrom("../../../../ABAPIHFSampleWebAPI/bin/ABAPIHFSampleWebAPI.dll");
-#else
-                    application = Assembly.LoadFrom("../../../../ABAPIHFSampleWebAPI/bin/Release/ABAPIHFSampleWebAPI.dll");
-#endif
-                }
-                catch { }
-            }
-            if (application == null)
-            {
-                try
-                {
-#if DEBUG
-                    application = Assembly.LoadFrom("../../ABAPIHFSampleWebAPI/bin/ABAPIHFSampleWebAPI.dll");
-#else
-                    application = Assembly.LoadFrom("../../ABAPIHFSampleWebAPI/bin/Release/ABAPIHFSampleWebAPI.dll");
-#endif
+                    string applicationPath = Path.Combine(TestContext.CurrentContext.TestDirectory, "ABAPIHFSampleWebAPI.dll");
+                    if (!File.Exists(applicationPath))
+                        applicationPath = Path.Combine(TestContext.CurrentContext.TestDirectory, "ABAPIHFSampleWebAPI.exe");
+                    application = Assembly.LoadFrom(applicationPath);
                 }
                 catch { }
             }
@@ -135,7 +123,7 @@ namespace AB.APIHFSample.WebAPI.Test
             object[] userLoginArgs = ConfigurationManager.AppSettings.AllKeys.Where(key => key.StartsWith("userLoginArgs")).Select(key => ConfigurationManager.AppSettings[key]).ToArray();
             if (loadUserLoginSample)
             {
-                userLoginPath = "../../../../ABAPIHFSampleWebAPI.ABUserLogin/bin/Debug/net452/ABAPIHFSampleWebAPI.ABUserLogin.dll";
+                userLoginPath = Path.Combine(TestContext.CurrentContext.TestDirectory, "ABAPIHFSampleWebAPI.ABUserLogin.dll");
                 userLoginArgs = new object[] { };
             }
 
