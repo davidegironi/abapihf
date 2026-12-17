@@ -10,7 +10,7 @@ namespace AB.APIHFSample.WebAPI.Test
         [Test]
         public void ABAPIJsonWebToken_Test()
         {
-            string secret = "secretkey829mustbelong";
+            string secret = "ABAPIHF-JWT-Unit-Test-Signing-Key-2025";
             string audience = "ABAPIHF";
             string issuer = "ABAPIHF";
             int expiresDay = 60;

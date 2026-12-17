@@ -20,13 +20,16 @@ namespace AB.APIHFSample.WebAPI
             if (checkLicense)
                 ABAPILicenseCheck.Check();
 
+            bool isLoggerSQLEnabled = Convert.ToBoolean(ConfigurationManager.AppSettings["isLoggerSQLEnabled"]);
+            string loggerSQLConnectionString = ConfigurationManager.AppSettings["loggerSQLConnectionString"];
+
             //Injected Objects
             IDictionary<string, object> injObjects = new Dictionary<string, object>()
             {
                  { typeof(ABAPIHFSampleModel).Name, new ABAPIHFSampleModel(
                        true,
-                       true,
-                       ConfigurationManager.AppSettings["loggerSQLConnectionString"].ToString(),
+                       isLoggerSQLEnabled,
+                       loggerSQLConnectionString,
                        null,
                        Assembly.GetExecutingAssembly().GetName().Name,
                        null,
@@ -34,8 +37,8 @@ namespace AB.APIHFSample.WebAPI
                        true) },
                  { typeof(ABAPIHFSampleLoggedModel).Name, new ABAPIHFSampleLoggedModel(
                        true,
-                       true,
-                       ConfigurationManager.AppSettings["loggerSQLConnectionString"].ToString(),
+                       isLoggerSQLEnabled,
+                       loggerSQLConnectionString,
                        null,
                        Assembly.GetExecutingAssembly().GetName().Name,
                        null,
@@ -54,7 +57,7 @@ namespace AB.APIHFSample.WebAPI
                 IsSettingsEnabled = Convert.ToBoolean(ConfigurationManager.AppSettings["isSettingsEnabled"].ToString()),
                 IsConcurrencyHelperEnabled = Convert.ToBoolean(ConfigurationManager.AppSettings["isConcurrencyHelperEnabled"].ToString()),
                 IsLoggerEventsEnabled = Convert.ToBoolean(ConfigurationManager.AppSettings["isLoggerEventsEnabled"].ToString()),
-                IsLoggerSQLEnabled = Convert.ToBoolean(ConfigurationManager.AppSettings["isLoggerSQLEnabled"].ToString()),
+                IsLoggerSQLEnabled = isLoggerSQLEnabled,
                 TokenSecret = ConfigurationManager.AppSettings["tokenSecret"].ToString(),
                 TokenAudience = ConfigurationManager.AppSettings["tokenAudience"].ToString(),
                 TokenExpiresdaysString = ConfigurationManager.AppSettings["tokenExpiresdays"].ToString(),
@@ -65,7 +68,7 @@ namespace AB.APIHFSample.WebAPI
                 SettingsConnectionString = ConfigurationManager.AppSettings["settingsConnectionString"].ToString(),
                 ConcurrencyHelperConnectionString = ConfigurationManager.AppSettings["concurrencyHelperConnectionString"].ToString(),
                 LoggerEventsConnectionString = ConfigurationManager.AppSettings["loggerEventsConnectionString"].ToString(),
-                LoggerSQLConnectionString = ConfigurationManager.AppSettings["loggerSQLConnectionString"].ToString(),
+                LoggerSQLConnectionString = loggerSQLConnectionString,
                 UserLoginPath = ConfigurationManager.AppSettings["userLoginPath"].ToString(),
                 UserLoginArgs = ConfigurationManager.AppSettings.AllKeys.Where(key => key.StartsWith("userLoginArgs")).Select(key => ConfigurationManager.AppSettings[key]).ToArray(),
                 InjObjects = injObjects

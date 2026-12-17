@@ -3,7 +3,7 @@ using AB.APIHFSample.WebAPI.Controllers;
 using NUnit.Framework;
 using System.Net;
 using System.Net.Http;
-using System.Web.Script.Serialization;
+using Newtonsoft.Json;
 
 namespace AB.APIHFSample.WebAPI.Test
 {
@@ -55,7 +55,7 @@ namespace AB.APIHFSample.WebAPI.Test
                 recordid = "1"
             });
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That((new JavaScriptSerializer().Deserialize<ABConcurrencyHelperController.PutResponse>(response.Content.ReadAsStringAsync().Result)).locked, Is.EqualTo(true));
+            Assert.That(JsonConvert.DeserializeObject<ABConcurrencyHelperController.PutResponse>(response.Content.ReadAsStringAsync().Result).locked, Is.EqualTo(true));
 
             response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(), new ABConcurrencyHelperController.PostRequest()
             {
@@ -64,7 +64,7 @@ namespace AB.APIHFSample.WebAPI.Test
                 recordid = "1"
             });
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That((new JavaScriptSerializer().Deserialize<ABConcurrencyHelperController.PostResponse>(response.Content.ReadAsStringAsync().Result)).locked, Is.EqualTo(true));
+            Assert.That(JsonConvert.DeserializeObject<ABConcurrencyHelperController.PostResponse>(response.Content.ReadAsStringAsync().Result).locked, Is.EqualTo(true));
 
             response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(), new ABConcurrencyHelperController.PostRequest()
             {
@@ -79,7 +79,7 @@ namespace AB.APIHFSample.WebAPI.Test
                 recordid = "1"
             });
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That((new JavaScriptSerializer().Deserialize<ABConcurrencyHelperController.DeleteResponse>(response.Content.ReadAsStringAsync().Result)).locked, Is.EqualTo(false));
+            Assert.That(JsonConvert.DeserializeObject<ABConcurrencyHelperController.DeleteResponse>(response.Content.ReadAsStringAsync().Result).locked, Is.EqualTo(false));
 
             response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(), new ABConcurrencyHelperController.PostRequest()
             {

@@ -1,7 +1,7 @@
 About
 ===
 
-**ABAPIHF** is a helper library for API restfull projects.
+**ABAPIHF** provides shared helpers and model components for building REST APIs in .NET.
 
 ## Development
 

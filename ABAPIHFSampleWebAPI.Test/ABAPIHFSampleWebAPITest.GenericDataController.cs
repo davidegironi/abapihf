@@ -1,12 +1,16 @@
 ﻿using AB.API.HF;
+#if NETFRAMEWORK
 using AB.APIHFSample.Model.Entity;
+#else
+using AB.APIHFSample.Model.Entity.Models;
+#endif
 using AB.APIHFSample.WebAPI.Controllers;
 using NUnit.Framework;
 using System;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
-using System.Web.Script.Serialization;
+using Newtonsoft.Json;
 
 namespace AB.APIHFSample.WebAPI.Test
 {
@@ -87,7 +91,7 @@ namespace AB.APIHFSample.WebAPI.Test
                 expressionstring = null
             });
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            listresponse = new JavaScriptSerializer().Deserialize<GenericDataControllerRequestResponse<table1>.PostListResponse>(response.Content.ReadAsStringAsync().Result);
+            listresponse = JsonConvert.DeserializeObject<GenericDataControllerRequestResponse<table1>.PostListResponse>(response.Content.ReadAsStringAsync().Result);
             Assert.That(listresponse.items.Count(), Is.AtLeast(3));
 
             response = controller.List(ABAPIHttpHelper.BuildHttpRequestMessage(), new GenericDataControllerRequestResponse<table1>.PostListRequest()
@@ -95,7 +99,7 @@ namespace AB.APIHFSample.WebAPI.Test
                 expressionstring = new string[] { "r => r.dtvarchar == \"testx1\"" }
             });
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            listresponse = new JavaScriptSerializer().Deserialize<GenericDataControllerRequestResponse<table1>.PostListResponse>(response.Content.ReadAsStringAsync().Result);
+            listresponse = JsonConvert.DeserializeObject<GenericDataControllerRequestResponse<table1>.PostListResponse>(response.Content.ReadAsStringAsync().Result);
             Assert.That(listresponse.items.Count(), Is.EqualTo(2));
 
             response = controller.List(ABAPIHttpHelper.BuildHttpRequestMessage(), new GenericDataControllerRequestResponse<table1>.PostListRequest()
@@ -103,7 +107,7 @@ namespace AB.APIHFSample.WebAPI.Test
                 expressionstring = new string[] { "r => r.dtvarchar == \"aaaa invalid\"" }
             });
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            listresponse = new JavaScriptSerializer().Deserialize<GenericDataControllerRequestResponse<table1>.PostListResponse>(response.Content.ReadAsStringAsync().Result);
+            listresponse = JsonConvert.DeserializeObject<GenericDataControllerRequestResponse<table1>.PostListResponse>(response.Content.ReadAsStringAsync().Result);
             Assert.That(listresponse.items.Count(), Is.EqualTo(0));
 
             response = controller.List(ABAPIHttpHelper.BuildHttpRequestMessage(), new GenericDataControllerRequestResponse<table1>.PostListRequest()
@@ -118,7 +122,7 @@ namespace AB.APIHFSample.WebAPI.Test
                 take = 1
             });
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            listresponse = new JavaScriptSerializer().Deserialize<GenericDataControllerRequestResponse<table1>.PostListResponse>(response.Content.ReadAsStringAsync().Result);
+            listresponse = JsonConvert.DeserializeObject<GenericDataControllerRequestResponse<table1>.PostListResponse>(response.Content.ReadAsStringAsync().Result);
             Assert.That(listresponse.items.Count(), Is.EqualTo(1));
 
             response = controller.List(ABAPIHttpHelper.BuildHttpRequestMessage(), new GenericDataControllerRequestResponse<table1>.PostListRequest()
@@ -153,7 +157,7 @@ namespace AB.APIHFSample.WebAPI.Test
                 }
             });
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            listresponse = new JavaScriptSerializer().Deserialize<GenericDataControllerRequestResponse<table1>.PostListResponse>(response.Content.ReadAsStringAsync().Result);
+            listresponse = JsonConvert.DeserializeObject<GenericDataControllerRequestResponse<table1>.PostListResponse>(response.Content.ReadAsStringAsync().Result);
             Assert.That(listresponse.items.FirstOrDefault().dtint, Is.EqualTo(11));
             Assert.That(listresponse.items.LastOrDefault().dtfloat, Is.EqualTo(10.1));
 
@@ -170,7 +174,7 @@ namespace AB.APIHFSample.WebAPI.Test
                 }
             });
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            listresponse = new JavaScriptSerializer().Deserialize<GenericDataControllerRequestResponse<table1>.PostListResponse>(response.Content.ReadAsStringAsync().Result);
+            listresponse = JsonConvert.DeserializeObject<GenericDataControllerRequestResponse<table1>.PostListResponse>(response.Content.ReadAsStringAsync().Result);
             Assert.That(listresponse.items.FirstOrDefault().dtint, Is.EqualTo(12));
 
             response = controller.List(ABAPIHttpHelper.BuildHttpRequestMessage(), new GenericDataControllerRequestResponse<table1>.PostListRequest()
@@ -196,7 +200,7 @@ namespace AB.APIHFSample.WebAPI.Test
                 take = 1
             });
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            listresponse = new JavaScriptSerializer().Deserialize<GenericDataControllerRequestResponse<table1>.PostListResponse>(response.Content.ReadAsStringAsync().Result);
+            listresponse = JsonConvert.DeserializeObject<GenericDataControllerRequestResponse<table1>.PostListResponse>(response.Content.ReadAsStringAsync().Result);
             Assert.That(listresponse.items.Count(), Is.EqualTo(1));
 
             _APIHFSampleModel.Table1.Remove(_APIHFSampleModel.Table1.List(r => r.dtvarchar == "testx1").ToArray());

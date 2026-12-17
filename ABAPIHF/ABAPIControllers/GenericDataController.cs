@@ -8,14 +8,15 @@
 using AB.API.HF.ABAPIHelpers;
 using AB.Data.Model;
 using AB.Data.Model.Helpers;
+using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Net.Http;
 using System.Reflection;
-using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json;
 
 namespace AB.API.HF
 {
@@ -215,6 +216,11 @@ namespace AB.API.HF
                 return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.CanAddErrorInvalidInput });
             if (canaddrequest.item == null)
                 return APIResponder.WriteBadRequest(request, new string[] { ABAPIAgentMessages.CanAddErrorInvalidItem });
+
+            //validate item
+            List<ValidationResult> validationResults = new List<ValidationResult>();
+            if (!Validator.TryValidateObject(canaddrequest.item, new ValidationContext(canaddrequest.item), validationResults, true))
+                return APIResponder.WriteBadRequest(request, validationResults.Select(result => result.ErrorMessage).ToArray());
 
             //check can add an item
             string[] errorst = new string[] { };

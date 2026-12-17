@@ -7,7 +7,7 @@ using System.Configuration;
 using System.Net;
 using System.Net.Http;
 using System.Threading;
-using System.Web.Script.Serialization;
+using Newtonsoft.Json;
 
 namespace AB.APIHFSample.WebAPI.Test
 {
@@ -116,7 +116,7 @@ namespace AB.APIHFSample.WebAPI.Test
                     expiresdays = 0
                 });
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            string token2 = (new JavaScriptSerializer().Deserialize<ABAPIAuthController.PutResponse>(response.Content.ReadAsStringAsync().Result)).token;
+            string token2 = JsonConvert.DeserializeObject<ABAPIAuthController.PutResponse>(response.Content.ReadAsStringAsync().Result).token;
             Thread.Sleep(2000);
             Assert.That(apiToken.ValidateToken(token2, ref tokenusername), Is.EqualTo(false));
             Assert.That("testuser", Is.Not.EqualTo(tokenusername));
@@ -129,7 +129,7 @@ namespace AB.APIHFSample.WebAPI.Test
                     expiresdays = 60
                 });
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            string token3 = (new JavaScriptSerializer().Deserialize<ABAPIAuthController.PutResponse>(response.Content.ReadAsStringAsync().Result)).token;
+            string token3 = JsonConvert.DeserializeObject<ABAPIAuthController.PutResponse>(response.Content.ReadAsStringAsync().Result).token;
             Assert.That(apiToken.ValidateToken(token3, ref tokenusername), Is.EqualTo(true));
             Assert.That("testuser", Is.EqualTo(tokenusername));
 
@@ -156,7 +156,7 @@ namespace AB.APIHFSample.WebAPI.Test
 
             controller = new ABAuthSignUpController(_injector);
             response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(),
-                new JavaScriptSerializer().Serialize(new
+                JsonConvert.SerializeObject(new
                 {
                     username = "invalid",
                     password = "123456"
@@ -172,7 +172,7 @@ namespace AB.APIHFSample.WebAPI.Test
 
             controller = new ABAuthSignUpController(_injector);
             response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(),
-                new JavaScriptSerializer().Serialize(new
+                JsonConvert.SerializeObject(new
                 {
                     username = "testuser",
                     password = "123456"
@@ -185,7 +185,7 @@ namespace AB.APIHFSample.WebAPI.Test
 
             controller = new ABAuthSignUpController(_injector);
             response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(),
-                new JavaScriptSerializer().Serialize(new
+                JsonConvert.SerializeObject(new
                 {
                     username = "testuser",
                     password = "123456"
@@ -207,7 +207,7 @@ namespace AB.APIHFSample.WebAPI.Test
 
             controller = new ABAuthSignOutController(_injector);
             response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(),
-                new JavaScriptSerializer().Serialize(new
+                JsonConvert.SerializeObject(new
                 {
                     username = "invalid",
                     password = "123456"
@@ -216,7 +216,7 @@ namespace AB.APIHFSample.WebAPI.Test
 
             controller = new ABAuthSignOutController(_injector);
             response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(),
-                new JavaScriptSerializer().Serialize(new
+                JsonConvert.SerializeObject(new
                 {
                     username = "testuser",
                     password = "123456"
@@ -232,7 +232,7 @@ namespace AB.APIHFSample.WebAPI.Test
 
             controller = new ABAuthSignOutController(_injector);
             response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(),
-                new JavaScriptSerializer().Serialize(new
+                JsonConvert.SerializeObject(new
                 {
                     username = "invalid testuser",
                     password = "123456"
@@ -241,7 +241,7 @@ namespace AB.APIHFSample.WebAPI.Test
 
             controller = new ABAuthSignOutController(_injector);
             response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(),
-                new JavaScriptSerializer().Serialize(new
+                JsonConvert.SerializeObject(new
                 {
                     username = "testuser",
                     password = "123456"
@@ -263,7 +263,7 @@ namespace AB.APIHFSample.WebAPI.Test
 
             controller = new ABAuthRestoreController(_injector);
             response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(),
-                new JavaScriptSerializer().Serialize(new
+                JsonConvert.SerializeObject(new
                 {
                     parameterKey = "password",
                     password = "123456"
@@ -279,7 +279,7 @@ namespace AB.APIHFSample.WebAPI.Test
 
             controller = new ABAuthRestoreController(_injector);
             response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(),
-                 new JavaScriptSerializer().Serialize(new
+                 JsonConvert.SerializeObject(new
                  {
                      parameterKey = "password",
                      password = "123456"
@@ -292,7 +292,7 @@ namespace AB.APIHFSample.WebAPI.Test
 
             controller = new ABAuthRestoreController(_injector);
             response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(),
-                 new JavaScriptSerializer().Serialize(new
+                 JsonConvert.SerializeObject(new
                  {
                      parameterKey = "password invalid",
                      password = "123456"
@@ -301,7 +301,7 @@ namespace AB.APIHFSample.WebAPI.Test
 
             controller = new ABAuthRestoreController(_injector);
             response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(),
-                 new JavaScriptSerializer().Serialize(new
+                 JsonConvert.SerializeObject(new
                  {
                      parameterKey = "password",
                      password = "123456"
@@ -323,7 +323,7 @@ namespace AB.APIHFSample.WebAPI.Test
 
             controller = new ABAuthChangeController(_injector);
             response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(),
-                new JavaScriptSerializer().Serialize(new
+                JsonConvert.SerializeObject(new
                 {
                     parameterKey = "password",
                     password = "123456"
@@ -339,7 +339,7 @@ namespace AB.APIHFSample.WebAPI.Test
 
             controller = new ABAuthChangeController(_injector);
             response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(),
-                new JavaScriptSerializer().Serialize(new
+                JsonConvert.SerializeObject(new
                 {
                     parameterKey = "invalid password",
                     password = "123456"
@@ -348,7 +348,7 @@ namespace AB.APIHFSample.WebAPI.Test
 
             controller = new ABAuthChangeController(_injector);
             response = controller.Post(ABAPIHttpHelper.BuildHttpRequestMessage(),
-                new JavaScriptSerializer().Serialize(new
+                JsonConvert.SerializeObject(new
                 {
                     parameterKey = "password",
                     password = "123456"

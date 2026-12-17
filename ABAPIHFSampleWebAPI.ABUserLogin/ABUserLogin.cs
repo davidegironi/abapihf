@@ -70,7 +70,7 @@ namespace AB.UserLogin
 
             if (loginParams.username == TestUsername && loginParams.password == TestPassword)
             {
-                Id = -1;
+                Id = 1;
                 Username = TestUsername;
                 Displayname = TestUsername;
                 LogUsername = TestUsername;
