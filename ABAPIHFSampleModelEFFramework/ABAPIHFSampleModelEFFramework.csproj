@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -12,23 +12,19 @@
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
+    <DebugSymbols Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">true</DebugSymbols>
+    <DebugType Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">full</DebugType>
+    <Optimize Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">false</Optimize>
+    <OutputPath Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">bin\Debug\</OutputPath>
+    <DefineConstants Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">DEBUG;TRACE</DefineConstants>
+    <ErrorReport Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">prompt</ErrorReport>
+    <WarningLevel Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">4</WarningLevel>
+    <DebugType Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">pdbonly</DebugType>
+    <Optimize Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">true</Optimize>
+    <OutputPath Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">bin\Release\</OutputPath>
+    <DefineConstants Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">TRACE</DefineConstants>
+    <ErrorReport Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">prompt</ErrorReport>
+    <WarningLevel Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
