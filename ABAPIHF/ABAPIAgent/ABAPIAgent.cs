@@ -220,8 +220,7 @@ namespace AB.API.HF
             }
             else
             {
-                errors = errors.Concat(new string[] { ABAPIAgentMessages.AuthInstanceError
-    }).ToArray();
+                errors = errors.Concat(new string[] { ABAPIAgentMessages.AuthInstanceError }).ToArray();
             }
 
             return ret;
