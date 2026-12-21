@@ -4,29 +4,29 @@
     <RootNamespace>AB.APIHFSample.WebAPI</RootNamespace>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <EnableDefaultContentItems>false</EnableDefaultContentItems>
-    <Version>1.1.32418.0</Version>
-    <AssemblyVersion>1.1.32418.0</AssemblyVersion>
-    <FileVersion>1.1.32418.0</FileVersion>
+    <Version>1.1.32420.0</Version>
+    <AssemblyVersion>1.1.32420.0</AssemblyVersion>
+    <FileVersion>1.1.32420.0</FileVersion>
     <AutoGenerateBindingRedirects Condition="'$(TargetFramework)' == 'net472'">true</AutoGenerateBindingRedirects>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="AvioBrain.DataConcurrencyHelper" Version="1.2.32306.1" />
-    <PackageReference Include="AvioBrain.DataLoggedModel" Version="1.2.32305.1" />
-    <PackageReference Include="AvioBrain.DataModel" Version="1.2.32305.1" />
-    <PackageReference Include="AvioBrain.License" Version="1.2.32306.1" />
-    <PackageReference Include="AvioBrain.LoggerEvents" Version="1.2.32305.3" />
-    <PackageReference Include="AvioBrain.LoggerSQL" Version="1.2.32305.3" />
-    <PackageReference Include="AvioBrain.LoggerSQLEntity" Version="1.2.32305.3" />
-    <PackageReference Include="AvioBrain.PermissionsClient" Version="1.3.32306.1" />
-    <PackageReference Include="AvioBrain.SettingsClient" Version="1.2.32306.1" />
-    <PackageReference Include="AvioBrain.UserLoginInterface" Version="1.3.32309.1" />
+    <PackageReference Include="AvioBrain.DataConcurrencyHelper" Version="1.2.32420.1" />
+    <PackageReference Include="AvioBrain.DataLoggedModel" Version="1.2.32420.2" />
+    <PackageReference Include="AvioBrain.DataModel" Version="1.2.32420.2" />
+    <PackageReference Include="AvioBrain.License" Version="1.2.32420.1" />
+    <PackageReference Include="AvioBrain.LoggerEvents" Version="1.2.32420.3" />
+    <PackageReference Include="AvioBrain.LoggerSQL" Version="1.2.32420.3" />
+    <PackageReference Include="AvioBrain.LoggerSQLEntity" Version="1.2.32420.3" />
+    <PackageReference Include="AvioBrain.PermissionsClient" Version="1.3.32420.1" />
+    <PackageReference Include="AvioBrain.SettingsClient" Version="1.2.32420.1" />
+    <PackageReference Include="AvioBrain.UserLoginInterface" Version="1.3.32420.1" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
     <PackageReference Include="Microsoft.AspNetCore" Version="2.3.15" />
     <Reference Include="System.Configuration" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net472' or '$(TargetFramework)' == 'netcoreapp3.1'">
-    <PackageReference Include="AvioBrain.UserLoginPassAPI" Version="1.2.32416.1" />
+    <PackageReference Include="AvioBrain.UserLoginPassAPI" Version="1.2.32420.1" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ABAPIHFSampleModel\ABAPIHFSampleModel.csproj" />

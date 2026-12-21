@@ -3,10 +3,10 @@
     <TargetFrameworks>net472;netcoreapp3.1;net8.0</TargetFrameworks>
     <RootNamespace>AB.API.HF</RootNamespace>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <Version>1.1.32418.0</Version>
-    <AssemblyVersion>1.1.32418.0</AssemblyVersion>
-    <FileVersion>1.1.32418.0</FileVersion>
-    <PackageVersion>1.1.32418.0</PackageVersion>
+    <Version>1.1.32420.0</Version>
+    <AssemblyVersion>1.1.32420.0</AssemblyVersion>
+    <FileVersion>1.1.32420.0</FileVersion>
+    <PackageVersion>1.1.32420.0</PackageVersion>
     <AssemblyTitle>ABAPIHF</AssemblyTitle>
     <Title>API Helper Framework</Title>
     <Product>API Helper Framework</Product>
@@ -47,16 +47,16 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="AvioBrain.DataConcurrencyHelper" Version="1.2.32306.1" />
-    <PackageReference Include="AvioBrain.DataLoggedModel" Version="1.2.32305.1" />
-    <PackageReference Include="AvioBrain.DataModel" Version="1.2.32305.1" />
-    <PackageReference Include="AvioBrain.License" Version="1.2.32306.1" />
-    <PackageReference Include="AvioBrain.LoggerEvents" Version="1.2.32305.3" />
-    <PackageReference Include="AvioBrain.LoggerSQL" Version="1.2.32305.3" />
-    <PackageReference Include="AvioBrain.LoggerSQLEntity" Version="1.2.32305.3" />
-    <PackageReference Include="AvioBrain.PermissionsClient" Version="1.3.32306.1" />
-    <PackageReference Include="AvioBrain.SettingsClient" Version="1.2.32306.1" />
-    <PackageReference Include="AvioBrain.UserLoginInterface" Version="1.3.32309.1" />
+    <PackageReference Include="AvioBrain.DataConcurrencyHelper" Version="1.2.32420.1" />
+    <PackageReference Include="AvioBrain.DataLoggedModel" Version="1.2.32420.2" />
+    <PackageReference Include="AvioBrain.DataModel" Version="1.2.32420.2" />
+    <PackageReference Include="AvioBrain.License" Version="1.2.32420.1" />
+    <PackageReference Include="AvioBrain.LoggerEvents" Version="1.2.32420.3" />
+    <PackageReference Include="AvioBrain.LoggerSQL" Version="1.2.32420.3" />
+    <PackageReference Include="AvioBrain.LoggerSQLEntity" Version="1.2.32420.3" />
+    <PackageReference Include="AvioBrain.PermissionsClient" Version="1.3.32420.1" />
+    <PackageReference Include="AvioBrain.SettingsClient" Version="1.2.32420.1" />
+    <PackageReference Include="AvioBrain.UserLoginInterface" Version="1.3.32420.1" />
     <PackageReference Include="Microsoft.AspNetCore.SystemWebAdapters" Version="2.3.0" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'netcoreapp3.1'">
