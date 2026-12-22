@@ -1,9 +1,9 @@
 @echo off
 
-set dbnamepermissions=abs_usermanager
-set dbnameusersgroups=abs_usermanager
+set dbnamepermissions=abs_ugp
+set dbnameusersgroups=abs_ugp
 set dbhostname=192.168.1.59
-set dbusername=sa
+set dbusername=admin
 set dbpassword=123456
 set filename=PermissionsImport.xml
 set syncremote=true

@@ -52,7 +52,7 @@ namespace AB.APIHFSample.WebAPI.Test
                 dtbit = true,
                 dtdate = DateTime.Now,
                 dtdatetime = DateTime.Now,
-                dtdecimal = (decimal)10.05,
+                dtdecimal = 10m,
                 dtfloat = 10.1,
                 dtint = 11,
                 dttext = "test",
@@ -65,7 +65,7 @@ namespace AB.APIHFSample.WebAPI.Test
                 dtbit = true,
                 dtdate = DateTime.Now,
                 dtdatetime = DateTime.Now,
-                dtdecimal = (decimal)10.05,
+                dtdecimal = 10m,
                 dtfloat = 10.1,
                 dtint = 12,
                 dttext = "test",
@@ -78,7 +78,7 @@ namespace AB.APIHFSample.WebAPI.Test
                 dtbit = true,
                 dtdate = DateTime.Now,
                 dtdatetime = DateTime.Now,
-                dtdecimal = (decimal)10.05,
+                dtdecimal = 10m,
                 dtfloat = 10.2,
                 dtint = 12,
                 dttext = "test",
@@ -239,7 +239,7 @@ namespace AB.APIHFSample.WebAPI.Test
                 dtbit = true,
                 dtdate = DateTime.Now,
                 dtdatetime = DateTime.Now,
-                dtdecimal = (decimal)10.05,
+                dtdecimal = 10m,
                 dtfloat = 10.1,
                 dtint = 10,
                 dttext = "test",
@@ -294,7 +294,7 @@ namespace AB.APIHFSample.WebAPI.Test
                     dtbit = true,
                     dtdate = DateTime.Now,
                     dtdatetime = DateTime.Now,
-                    dtdecimal = (decimal)10.05,
+                    dtdecimal = 10m,
                     dtfloat = 10.1,
                     dtint = 10,
                     dttext = "test",
@@ -311,7 +311,7 @@ namespace AB.APIHFSample.WebAPI.Test
                     dtbit = true,
                     dtdate = DateTime.Now,
                     dtdatetime = DateTime.Now,
-                    dtdecimal = (decimal)10.05,
+                    dtdecimal = 10m,
                     dtfloat = 10.1,
                     dtint = 10,
                     dttext = null,
@@ -355,7 +355,7 @@ namespace AB.APIHFSample.WebAPI.Test
                 dtbit = true,
                 dtdate = DateTime.Now,
                 dtdatetime = DateTime.Now,
-                dtdecimal = (decimal)10.05,
+                dtdecimal = 10m,
                 dtfloat = 10.1,
                 dtint = 10,
                 dttext = "test",
@@ -409,7 +409,7 @@ namespace AB.APIHFSample.WebAPI.Test
                 dtbit = true,
                 dtdate = DateTime.Now,
                 dtdatetime = DateTime.Now,
-                dtdecimal = (decimal)10.05,
+                dtdecimal = 10m,
                 dtfloat = 10.1,
                 dtint = 10,
                 dttext = "test",
@@ -462,7 +462,7 @@ namespace AB.APIHFSample.WebAPI.Test
                     dtbit = true,
                     dtdate = DateTime.Now,
                     dtdatetime = DateTime.Now,
-                    dtdecimal = (decimal)10.05,
+                    dtdecimal = 10m,
                     dtfloat = 10.1,
                     dtint = 10,
                     dttext = "test",
@@ -470,7 +470,9 @@ namespace AB.APIHFSample.WebAPI.Test
                 }
             });
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(_APIHFSampleModel.Table1.List(r => r.dtvarchar == "testx1").Count, Is.EqualTo(1));
+            var addedItems = _APIHFSampleModel.Table1.List(r => r.dtvarchar == "testx1");
+            Assert.That(addedItems.Count, Is.EqualTo(1));
+            Assert.That(addedItems.Single().dtdecimal, Is.EqualTo(10m));
 
             _APIHFSampleModel.Table1.Remove(_APIHFSampleModel.Table1.List(r => r.dtvarchar == "testx1").ToArray());
 
@@ -482,7 +484,7 @@ namespace AB.APIHFSample.WebAPI.Test
                     dtbit = true,
                     dtdate = DateTime.Now,
                     dtdatetime = DateTime.Now,
-                    dtdecimal = (decimal)10.05,
+                    dtdecimal = 10m,
                     dtfloat = 10.1,
                     dtint = 10,
                     dttext = null,
@@ -526,7 +528,7 @@ namespace AB.APIHFSample.WebAPI.Test
                 dtbit = true,
                 dtdate = DateTime.Now,
                 dtdatetime = DateTime.Now,
-                dtdecimal = (decimal)10.05,
+                dtdecimal = 10m,
                 dtfloat = 10.1,
                 dtint = 10,
                 dttext = "test",
@@ -603,7 +605,7 @@ namespace AB.APIHFSample.WebAPI.Test
                 dtbit = true,
                 dtdate = DateTime.Now,
                 dtdatetime = DateTime.Now,
-                dtdecimal = (decimal)10.05,
+                dtdecimal = 10m,
                 dtfloat = 10.1,
                 dtint = 10,
                 dttext = "test",

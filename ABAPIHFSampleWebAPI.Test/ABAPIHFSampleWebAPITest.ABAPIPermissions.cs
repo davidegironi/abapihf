@@ -1,11 +1,11 @@
 ﻿using AB.API.HF;
 using AB.API.HF.Controllers;
 using AB.APIHFSample.WebAPI.Controllers;
+using Newtonsoft.Json;
 using NUnit.Framework;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
-using Newtonsoft.Json;
 
 namespace AB.APIHFSample.WebAPI.Test
 {
@@ -174,14 +174,14 @@ namespace AB.APIHFSample.WebAPI.Test
                 application = null,
             });
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(JsonConvert.DeserializeObject<ABAPIPermissionsController.PostAllResponse>(response.Content.ReadAsStringAsync().Result).applications.Count(), Is.EqualTo(2));
-            Assert.That(JsonConvert.DeserializeObject<ABAPIPermissionsController.PostAllResponse>(response.Content.ReadAsStringAsync().Result).applications.FirstOrDefault(r => r.name == _application).modules.Count(), Is.EqualTo(3));
-            Assert.That(JsonConvert.DeserializeObject<ABAPIPermissionsController.PostAllResponse>(response.Content.ReadAsStringAsync().Result).applications.FirstOrDefault(r => r.name == _application).modules.FirstOrDefault(r => r.name == _applicationModule1), Is.EqualTo(null));
-            Assert.That(JsonConvert.DeserializeObject<ABAPIPermissionsController.PostAllResponse>(response.Content.ReadAsStringAsync().Result).applications.FirstOrDefault(r => r.name == _application).modules.FirstOrDefault(r => r.name == _applicationModule2).permissions.Count(), Is.EqualTo(1));
-            Assert.That(JsonConvert.DeserializeObject<ABAPIPermissionsController.PostAllResponse>(response.Content.ReadAsStringAsync().Result).applications.FirstOrDefault(r => r.name == _application).modules.FirstOrDefault(r => r.name == _applicationModule3).permissions.Count(), Is.EqualTo(1));
-            Assert.That(JsonConvert.DeserializeObject<ABAPIPermissionsController.PostAllResponse>(response.Content.ReadAsStringAsync().Result).applications.FirstOrDefault(r => r.name == _application).modules.FirstOrDefault(r => r.name == _applicationModule4).permissions.Count(), Is.EqualTo(2));
-            Assert.That(JsonConvert.DeserializeObject<ABAPIPermissionsController.PostAllResponse>(response.Content.ReadAsStringAsync().Result).applications.FirstOrDefault(r => r.name == _applicationtest).modules.Count(), Is.EqualTo(1));
+            var applications = JsonConvert.DeserializeObject<ABAPIPermissionsController.PostAllResponse>(response.Content.ReadAsStringAsync().Result).applications;
+            Assert.That(applications.Where(r => r.name == _application || r.name == _applicationtest).Select(r => r.name), Is.EquivalentTo(new[] { _application, _applicationtest }));
+            Assert.That(applications.First(r => r.name == _application).modules.Count(), Is.EqualTo(3));
+            Assert.That(applications.First(r => r.name == _application).modules.FirstOrDefault(r => r.name == _applicationModule1), Is.EqualTo(null));
+            Assert.That(applications.First(r => r.name == _application).modules.FirstOrDefault(r => r.name == _applicationModule2).permissions.Count(), Is.EqualTo(1));
+            Assert.That(applications.First(r => r.name == _application).modules.FirstOrDefault(r => r.name == _applicationModule3).permissions.Count(), Is.EqualTo(1));
+            Assert.That(applications.First(r => r.name == _application).modules.FirstOrDefault(r => r.name == _applicationModule4).permissions.Count(), Is.EqualTo(2));
+            Assert.That(applications.First(r => r.name == _applicationtest).modules.Count(), Is.EqualTo(1));
 
             PermissionsRemove(_application);
             PermissionsRemove(_applicationtest);

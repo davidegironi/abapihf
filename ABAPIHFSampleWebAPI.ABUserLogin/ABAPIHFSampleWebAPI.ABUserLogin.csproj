@@ -4,12 +4,12 @@
     <RootNamespace>AB.UserLogin</RootNamespace>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <AssemblyTitle>ABAPIHFSampleWebAPI.ABUserLogin</AssemblyTitle>
-    <Version>1.1.32420.0</Version>
-    <AssemblyVersion>1.1.32420.0</AssemblyVersion>
-    <FileVersion>1.1.32420.0</FileVersion>
+    <Version>1.1.32421.1</Version>
+    <AssemblyVersion>1.1.32421.1</AssemblyVersion>
+    <FileVersion>1.1.32421.1</FileVersion>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="AvioBrain.UserLoginInterface" Version="1.3.32420.1" />
+    <PackageReference Include="AvioBrain.UserLoginInterface" Version="1.3.32421.1" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
     <Reference Include="System.Web.Extensions" />

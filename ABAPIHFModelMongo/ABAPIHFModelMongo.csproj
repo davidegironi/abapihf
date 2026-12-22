@@ -3,9 +3,9 @@
     <TargetFrameworks>net472;netcoreapp3.1;net8.0</TargetFrameworks>
     <RootNamespace>AB.API.HF</RootNamespace>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <Version>1.1.32420.0</Version>
-    <AssemblyVersion>1.1.32420.0</AssemblyVersion>
-    <FileVersion>1.1.32420.0</FileVersion>
+    <Version>1.1.32421.1</Version>
+    <AssemblyVersion>1.1.32421.1</AssemblyVersion>
+    <FileVersion>1.1.32421.1</FileVersion>
   </PropertyGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
     <PackageReference Include="mongocsharpdriver" Version="2.30.0" />

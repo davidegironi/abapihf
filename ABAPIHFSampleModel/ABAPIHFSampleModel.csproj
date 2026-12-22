@@ -4,9 +4,9 @@
     <LangVersion>8.0</LangVersion>
     <RootNamespace>AB.APIHFSample.Model</RootNamespace>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <Version>1.1.32420.0</Version>
-    <AssemblyVersion>1.1.32420.0</AssemblyVersion>
-    <FileVersion>1.1.32420.0</FileVersion>
+    <Version>1.1.32421.1</Version>
+    <AssemblyVersion>1.1.32421.1</AssemblyVersion>
+    <FileVersion>1.1.32421.1</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\ABAPIHFSampleModelEFFramework\Model_abapihftest.Designer.cs">
@@ -16,7 +16,7 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="AvioBrain.DataLoggedModel" Version="1.2.32420.2" />
+    <PackageReference Include="AvioBrain.DataLoggedModel" Version="1.2.32421.2" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
     <Reference Include="System.Configuration" />
