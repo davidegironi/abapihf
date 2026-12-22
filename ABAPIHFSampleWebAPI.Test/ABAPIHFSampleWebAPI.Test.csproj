@@ -3,9 +3,9 @@
     <TargetFrameworks>net472;netcoreapp3.1;net8.0</TargetFrameworks>
     <RootNamespace>AB.APIHFSample.WebAPI.Test</RootNamespace>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
-    <Version>1.1.32421.1</Version>
-    <AssemblyVersion>1.1.32421.1</AssemblyVersion>
-    <FileVersion>1.1.32421.1</FileVersion>
+    <Version>1.1.32422.1</Version>
+    <AssemblyVersion>1.1.32422.1</AssemblyVersion>
+    <FileVersion>1.1.32422.1</FileVersion>
     <AssemblyTitle>ABAPIHFSampleWebAPI.Test</AssemblyTitle>
     <Product>ABAPIHFSampleWebAPI.Test</Product>
     <AutoGenerateBindingRedirects Condition="'$(TargetFramework)' == 'net472'">true</AutoGenerateBindingRedirects>
@@ -80,20 +80,20 @@
     <PackageReference Include="Unity" Version="5.11.10" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="AvioBrain.DataConcurrencyHelper" Version="1.2.32421.1" />
-    <PackageReference Include="AvioBrain.DataLoggedModel" Version="1.2.32421.2" />
-    <PackageReference Include="AvioBrain.DataModel" Version="1.2.32421.2" />
-    <PackageReference Include="AvioBrain.LinqDataModel" Version="1.2.32421.1" />
-    <PackageReference Include="AvioBrain.LoggerEvents" Version="1.2.32421.3" />
-    <PackageReference Include="AvioBrain.LoggerSQL" Version="1.2.32421.3" />
-    <PackageReference Include="AvioBrain.LoggerSQLEntity" Version="1.2.32421.3" />
-    <PackageReference Include="AvioBrain.PermissionsModel" Version="1.3.32421.1" />
-    <PackageReference Include="AvioBrain.SettingsModel" Version="1.2.32421.1" />
-    <PackageReference Include="AvioBrain.UsersGroupsModel" Version="1.3.32421.1" />
-    <PackageReference Include="AvioBrain.PermissionsClient" Version="1.3.32421.1" />
-    <PackageReference Include="AvioBrain.SettingsClient" Version="1.2.32421.1" />
-    <PackageReference Include="AvioBrain.UserLoginInterface" Version="1.3.32421.1" />
-    <PackageReference Include="AvioBrain.UserLoginFaker" Version="1.3.32421.1" />
+    <PackageReference Include="AvioBrain.DataConcurrencyHelper" Version="1.2.32422.1" />
+    <PackageReference Include="AvioBrain.DataLoggedModel" Version="1.2.32422.2" />
+    <PackageReference Include="AvioBrain.DataModel" Version="1.2.32422.2" />
+    <PackageReference Include="AvioBrain.LinqDataModel" Version="1.2.32422.1" />
+    <PackageReference Include="AvioBrain.LoggerEvents" Version="1.2.32422.3" />
+    <PackageReference Include="AvioBrain.LoggerSQL" Version="1.2.32422.3" />
+    <PackageReference Include="AvioBrain.LoggerSQLEntity" Version="1.2.32422.3" />
+    <PackageReference Include="AvioBrain.PermissionsModel" Version="1.3.32422.1" />
+    <PackageReference Include="AvioBrain.SettingsModel" Version="1.2.32422.1" />
+    <PackageReference Include="AvioBrain.UsersGroupsModel" Version="1.3.32422.1" />
+    <PackageReference Include="AvioBrain.PermissionsClient" Version="1.3.32422.1" />
+    <PackageReference Include="AvioBrain.SettingsClient" Version="1.2.32422.1" />
+    <PackageReference Include="AvioBrain.UserLoginInterface" Version="1.3.32422.1" />
+    <PackageReference Include="AvioBrain.UserLoginFaker" Version="1.3.32422.1" />
     <Reference Include="System.Data.Linq" />
     <Reference Include="System.Web.Extensions" />
   </ItemGroup>

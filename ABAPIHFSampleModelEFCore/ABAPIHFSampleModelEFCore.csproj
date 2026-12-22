@@ -3,9 +3,9 @@
     <TargetFrameworks>netcoreapp3.1;net8.0</TargetFrameworks>
     <NoWarn>$(NoWarn);CS8981</NoWarn>
     <RootNamespace>AB.APIHFSample.Model</RootNamespace>
-    <Version>1.1.32421.1</Version>
-    <AssemblyVersion>1.1.32421.1</AssemblyVersion>
-    <FileVersion>1.1.32421.1</FileVersion>
+    <Version>1.1.32422.1</Version>
+    <AssemblyVersion>1.1.32422.1</AssemblyVersion>
+    <FileVersion>1.1.32422.1</FileVersion>
   </PropertyGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'netcoreapp3.1'">
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="5.0.0" />
